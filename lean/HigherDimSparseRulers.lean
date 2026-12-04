@@ -56,18 +56,18 @@ def faceCorner (q : Int) (t : Nat → Int) (j : Nat) : Int :=
 theorem faceCorner_zero (q : Int) (t : Nat → Int) : faceCorner q t 0 = 0 := by
   simp [faceCorner]
 
-theorem faceCorner_mem_cube (q : Int) (hq : 0 < q) (t : Nat → Int)
+theorem faceCorner_mem_cube (q : Int) (_hq : 0 < q) (t : Nat → Int)
     (ht0 : 0 < t 0 ∧ t 0 < q)
     (ht : ∀ j, 0 < j → -q < t j ∧ t j < q ∧ t j ≠ 0) :
     ∀ j, 0 < faceCorner q t j + t j ∧ faceCorner q t j + t j < q := by
   intro j
-  by_cases hj : j = 0
-  · subst hj
+  cases j with
+  | zero =>
     simp [faceCorner, ht0.1, ht0.2]
-  · have hpos : 0 < j := Nat.pos_of_ne_zero hj
-    have ⟨hlo, hhi, hne⟩ := ht j hpos
+  | succ k =>
+    have ⟨hlo, hhi, hne⟩ := ht (k + 1) (Nat.succ_pos k)
     unfold faceCorner
-    simp only [hj, ↓reduceIte]
+    simp only [Nat.succ_ne_zero, ↓reduceIte]
     split
     · omega
     · omega
@@ -80,11 +80,9 @@ theorem face_measure_mass_sq (d : Nat) (hd : 1 ≤ d) :
   cases d with
   | zero => omega
   | succ k =>
-    simp only [Nat.add_sub_cancel, Nat.pow_succ]
+    simp only [Nat.add_sub_cancel, Nat.pow_succ, Nat.pow_zero, Nat.one_mul]
     have h2 : 2 ^ k + 2 ^ k = 2 * 2 ^ k := by omega
-    rw [h2, Nat.pow_two]
-    rw [Nat.mul_assoc, Nat.mul_left_comm (2 ^ k) 2 (2 ^ k)]
-    rw [Nat.mul_assoc, Nat.mul_comm (2 ^ k) 2]
+    rw [h2, ← Nat.mul_assoc (2 * 2 ^ k) 2 (2 ^ k), Nat.mul_assoc 2 (2 ^ k) 2]
 
 /-- Closed-form 4D non-tensorizability without ANY numerical profile:
 `c_4^2 ≤ 32 < (24344/10000)^4 < K_0^4 ≤ c_1^8`, proving `c_4 < c_1^4`! -/
@@ -171,10 +169,12 @@ theorem anchor_cube_repair_dd (d v l : Nat) (hl : 0 < l)
   · intro j
     exact Nat.mod_lt _ hl
   · intro j
+    dsimp only
     have h1 := Nat.div_mul_le_self (v - 1 - r j) l
     have := hr j
     omega
   · intro j
+    dsimp only
     have hdiv := Nat.div_add_mod (v - 1 - r j) l
     have := hr j
     rw [Nat.mul_comm] at hdiv
@@ -214,6 +214,9 @@ theorem endpoint_atom_product_exclusion
 
 /-! ## 8. NATIVE LEAN 4 KERNEL PROOF OF STRICT 2D NON-TENSORIZABILITY (c₂ < c₁²) -/
 
+set_option maxRecDepth 200000
+set_option maxHeartbeats 800000
+
 /-- Full `16 × 16` exact integer density grid (`scale = 100`, `c_atom = 37/100`). -/
 def grid16 : List (List Nat) := [
   [271, 155, 89, 44, 9, 0, 0, 0, 0, 0, 0, 9, 44, 89, 155, 271],
@@ -244,8 +247,8 @@ def floorNum16 : Nat := 256224200
 
 /-- Verify exact dimensions (`16 × 16`) and exact `y`-symmetry (`row = row.reverse`). -/
 theorem grid16_shape_and_symm :
-    grid16.length = 16 ∧ grid16.all (fun r => r.length == 16 && r == r.reverse) = true := by
-  rfl
+    grid16.length = 16 ∧ grid16.all (fun r => r.length == 16 && r == r.reverse) = true :=
+  ⟨rfl, rfl⟩
 
 /-- Pure structural inner product of two lists (O(n) kernel reduction, zero indexing). -/
 def dotList : List Nat → List Nat → Nat → Nat
@@ -330,13 +333,24 @@ theorem bernstein3_partition (q p : Nat) (hp : p ≤ q) :
     3 * p * (q - p) * (q - p) +
     3 * p * p * (q - p) +
     p * p * p = q * q * q := by
-  have hq : (q - p) + p = q := Nat.sub_add_cancel hp
-  set a := q - p
-  have h1 : (a + p) * (a + p) * (a + p) =
-      a * a * a + 3 * p * a * a + 3 * p * p * a + p * p * p := by
+  have expand : ∀ a : Nat,
+      a * a * a + 3 * p * a * a + 3 * p * p * a + p * p * p =
+      (a + p) * (a + p) * (a + p) := by
+    intro a
     simp only [Nat.mul_add, Nat.add_mul]
+    have h1 : a * p * a = p * a * a := by rw [Nat.mul_comm a p]
+    have h2 : a * a * p = p * a * a := by rw [Nat.mul_comm (a * a) p, ← Nat.mul_assoc]
+    have h3 : a * p * p = p * p * a := by
+      rw [Nat.mul_comm a p, Nat.mul_assoc, Nat.mul_comm a p, ← Nat.mul_assoc]
+    have h4 : p * a * p = p * p * a := by
+      rw [Nat.mul_assoc, Nat.mul_comm a p, ← Nat.mul_assoc]
+    have h5 : 3 * p * a * a = 3 * (p * a * a) := by
+      rw [Nat.mul_assoc 3 p a, Nat.mul_assoc 3 (p * a) a]
+    have h6 : 3 * p * p * a = 3 * (p * p * a) := by
+      rw [Nat.mul_assoc 3 p p, Nat.mul_assoc 3 (p * p) a]
+    rw [h1, h2, h3, h4, h5, h6]
     omega
-  rw [← h1, hq]
+  rw [expand (q - p), Nat.sub_add_cancel hp]
 
 /-- Any degree-3 polynomial on `[0, 1]` whose 4 Bernstein coefficients satisfy `b0, b1, b2, b3 ≥ M`
 is `≥ M` at every rational point `p / q ∈ [0, 1]`. -/
@@ -381,7 +395,8 @@ theorem leech_fourier_prod_step (Q C P s : Int)
   · constructor
     · have h1 : -C * s ≤ P * s := Int.mul_le_mul_of_nonneg_right hPlo hs
       have h2 : -C * Q ≤ -C * s := by
-        have : C * s ≤ C * Q := Int.mul_le_mul_of_nonneg_left hshi hC0
+        have hcs : C * s ≤ C * Q := Int.mul_le_mul_of_nonneg_left hshi hC0
+        rw [Int.neg_mul, Int.neg_mul]
         omega
       exact Int.le_trans h2 h1
     · have h1 : P * s ≤ Q * s := Int.mul_le_mul_of_nonneg_right hPhi hs
@@ -393,16 +408,15 @@ theorem leech_fourier_prod_step (Q C P s : Int)
     · have h1 : P * (-s) ≤ Q * (-s) := Int.mul_le_mul_of_nonneg_right hPhi hsneg
       have h2 : Q * (-s) ≤ Q * C := Int.mul_le_mul_of_nonneg_left hns_le_C hQ
       have h3 : P * (-s) ≤ Q * C := Int.le_trans h1 h2
-      have h4 : P * (-s) = -(P * s) := by omega
-      have h5 : Q * C = C * Q := Int.mul_comm Q C
+      rw [Int.mul_neg] at h3
+      rw [Int.neg_mul, Int.mul_comm C Q]
       omega
     · have h1 : (-P) ≤ C := by omega
       have h2 : (-P) * (-s) ≤ C * (-s) := Int.mul_le_mul_of_nonneg_right h1 hsneg
       have h3 : C * (-s) ≤ C * C := Int.mul_le_mul_of_nonneg_left hns_le_C hC0
       have h4 : C * C ≤ Q * Q :=
         Int.le_trans (Int.mul_le_mul_of_nonneg_right hCQ hC0) (Int.mul_le_mul_of_nonneg_left hCQ hQ)
-      have h5 : (-P) * (-s) = P * s := by
-        rw [Int.neg_mul_neg]
+      have h5 : (-P) * (-s) = P * s := Int.neg_mul_neg P s
       omega
 
 /-- Certified 4D improvement via our 2D bicubic bound `c_2 < 2.352355`:
