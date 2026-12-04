@@ -59,12 +59,12 @@ Finally, we prove the unrestricted difference-basis transfer theorem $d^* = 1/\m
 Twenty core algebraic lemmas and a native-kernel 2D certificate ($c_2 < 2.42199 < K_0 \le c_1^2$) are formally verified in Lean~4.36.0 (\texttt{0 sorry}, \texttt{0 native\_decide}, standard axioms only).
 \end{abstract}
 
-\noindent\textbf{Repository \& Machine Verification:}
-\url{https://github.com/lluiseriksson/higher-dim-sparse-rulers} (MIT code/Lean, CC-BY-4.0 text).
+\noindent\textbf{Repository, Release \& Verification:}
+\url{https://github.com/lluiseriksson/higher-dim-sparse-rulers} (tag \texttt{v1.2.0}; MIT license for code/Lean~4, CC-BY-4.0 for manuscript). Prepared with Google Antigravity AI assistance; all formal proofs, AST-audited zero-float integer verifiers, and CI builds are independently machine-verified.
 
 \section{Introduction}
 
-For an integer $N \ge 1$, a \emph{restricted sparse ruler} (or \emph{restricted difference basis}) of span $N$ is a subset $A \subseteq \{0,1,\dots,N\}$ such that $\{0,1,\dots,N\} \subseteq A - A$. Estimating $F_1(N) := \min |A|$ and the limiting constant $c_1 := \lim_{N\to\infty} F_1(N)/\sqrt{N}$ (often written $\rho = c_1^2$) is Erd\H{o}s Problem~170, rooted in the classical works of R\'edei--R\'enyi~\cite{RedeiRenyi1949}, Leech~\cite{Leech1956}, and Wichmann~\cite{Wichmann1963}. Leech proved $c_1^2 \ge K_0 := 2 - 2\cos\theta = 2.4344672564\ldots$ where $\theta \approx 4.4934094579$ is the smallest positive root of $\tan\theta = \theta$, while recent advances by Kravitz~\cite{Kravitz2021}, Chen--Gu~\cite{ChenGu2026}, Saarela--Vanhatalo~\cite{SaarelaVanhatalo2026}, and the November~2026 continuous transfer theorem~\cite{Transfer2026} established that
+For an integer $N \ge 1$, a \emph{restricted sparse ruler} (or \emph{restricted difference basis}) of span $N$ is a subset $A \subseteq \{0,1,\dots,N\}$ such that $\{0,1,\dots,N\} \subseteq A - A$. Estimating $F_1(N) := \min |A|$ and the limiting constant $c_1 := \lim_{N\to\infty} F_1(N)/\sqrt{N}$ (often written $\rho = c_1^2$) is Erd\H{o}s Problem~170, rooted in the classical works of R\'edei--R\'enyi~\cite{RedeiRenyi1949}, Leech~\cite{Leech1956}, and Wichmann~\cite{Wichmann1963}. Leech proved $c_1^2 \ge K_0 := 2 - 2\cos\theta = 2.4344672564\ldots$ where $\theta \approx 4.4934094579$ is the smallest positive root of $\tan\theta = \theta$, while recent advances by Kravitz~\cite{Kravitz2021}, Chen--Gu~\cite{ChenGu2026}, Saarela--Vanhatalo~\cite{SaarelaVanhatalo2026}, and the continuous transfer theorem of~\cite{Transfer2026} (\texttt{ARR-2026-3Y19VD63TP8SHBP5 v1}) established that
 \begin{equation}\label{eq:1d_enclosure}
   c_1 = \min\big\{\|\mu\| : \mu \ge 0,\; \supp(\mu) \subseteq [0,1],\; \mu * \tilde\mu \ge \Leb|_{[-1,1]}\big\}
   \in (1.5602939647,\, 1.5610178217),
@@ -108,21 +108,44 @@ By weak-* compactness of probability measures on $[0,1]^d$ and lower semicontinu
 For every integer $d \ge 1$, the limit $c_d := \lim_{N\to\infty} F_d(N)/N^{d/2}$ exists and equals $M_d$.
 \end{theorem}
 
-\begin{proof}[Proof outline]
-\emph{Converse ($F_d(N)/N^{d/2} \ge M_d - o(1)$).}
+\begin{proof}
+\emph{Part 1: Converse ($\liminf_{N\to\infty} F_d(N)/N^{d/2} \ge M_d$).}
 Given any complete $d$-dimensional ruler $A \subseteq \{0,\dots,N\}^d$, define the smoothed measure
 \[
-  \mu_A := (N+1)^{-d/2} \sum_{a \in A} \mathbf{1}_{\prod_{r=1}^d [a_r/(N+1),\, (a_r+1)/(N+1)]}\,\Leb_d
+  \mu_A := (N+1)^{-d/2} \sum_{a \in A} \mathbf{1}_{\prod_{r=1}^d [a_r/(N+1),\, (a_r+1)/(N+1)]}\,\Leb_d,
 \]
-supported on $[0,1]^d$ with total mass $\|\mu_A\| = |A|/(N+1)^{d/2}$. For any $t \in (-N/(N+1), N/(N+1))^d$, writing $t_r = (k_r + \theta_r)/(N+1)$ with $k_r \in \Z$ and $\theta_r \in [0,1)$, each of the $2^d$ surrounding integer lags $k + \epsilon$ ($\epsilon \in \{0,1\}^d$) lies in $[-N,N]^d \subseteq A - A$, so the multilinear hat kernel gives $(\mu_A * \tilde\mu_A)(t) \ge \sum_{\epsilon \in \{0,1\}^d} \prod_{r=1}^d ((1-\epsilon_r)(1-\theta_r) + \epsilon_r \theta_r) = 1$. Rescaling by $(N+1)/N$ yields $\liminf_{N\to\infty} F_d(N)/N^{d/2} \ge M_d$.
+which is supported on $[0,1]^d$ and has total mass $\|\mu_A\| = |A|/(N+1)^{d/2}$. For any lag $t \in (-N/(N+1), N/(N+1))^d$, write $(N+1)t_r = k_r + \theta_r$ with $k_r \in \Z$ and $\theta_r \in [0,1)$. Because every corner integer lag $k + \epsilon$ ($\epsilon \in \{0,1\}^d$) satisfies $|k_r + \epsilon_r| \le N$, each $k + \epsilon$ lies in $A - A$. Since the autocorrelation of the unit cube indicator is the separable multilinear hat function $\prod_{r=1}^d (1 - |u_r|)_+$, we obtain
+\[
+  (\mu_A * \tilde\mu_A)(t)
+  \;\ge\; \sum_{\epsilon \in \{0,1\}^d} \prod_{r=1}^d \big((1-\epsilon_r)(1-\theta_r) + \epsilon_r \theta_r\big)
+  \;=\; \prod_{r=1}^d \big((1-\theta_r) + \theta_r\big) = 1.
+\]
+Rescaling $\mu_A$ by $s := (N+1)/N$ onto $[0,1]^d$ (after shrinking coordinates by $N/(N+1)$ and dilating mass by $s^{d/2}$) gives a feasible measure on $[0,1]^d$ of mass $|A| / N^{d/2} \cdot (1 + O_d(1/N))$. Hence $F_d(N)/N^{d/2} \ge M_d (1 - O_d(1/N))$.
 
-\emph{Forward transfer ($\limsup_{N\to\infty} F_d(N)/N^{d/2} \le M_d$).}
-The five-stage transfer engine of~\cite{Transfer2026} lifts to $\Z^d$ with three $d$-dimensional adaptations:
+\emph{Part 2: Forward transfer ($\limsup_{N\to\infty} F_d(N)/N^{d/2} \le M_d$).}
+Fix $\varepsilon > 0$ and a feasible measure $\mu$ on $[0,1]^d$ with $\|\mu\| = M_d$. We lift the five-stage pipeline of~\cite{Transfer2026} (window discretization, matching sampling, $\F_q$ simultaneous projection, carry-folding, and anchor repair) to $\Z^d$:
 \begin{enumerate}
-  \item \emph{Cubical window discretization on $[n]^d$ ($n = k+t$).} Each $x \in [0,1]^d$ deposits weight across the $t^d$ grid sites $\prod_{r=1}^d [\lfloor k x_r \rfloor, \lfloor k x_r \rfloor + t) \subset [n]^d$. For every interior lag $\mathbf{d} \in \{-(k-t+1),\dots,k-t+1\}^d$, the overlap count factorizes across coordinates as $\prod_{r=1}^d (t - |b_{y,r} - b_{x,r} - d_r|)_+$, giving total weight $t^d \|\mu\|$ and discrete autocorrelation $\sum_{\mathbf{i}} w_{\mathbf{i}} w_{\mathbf{i}+\mathbf{d}} \ge (t(t-1)/k)^d$.
-  \item \emph{Matching sampling and black-box $\F_q$ projection.} Orient each antipodal lag pair $\{\mathbf{d}, -\mathbf{d}\}$ lexicographically ($\mathbf{d} >_{\mathrm{lex}} 0$). Any unordered pair $\{\mathbf{b}, \mathbf{b}'\} \subset [n]^d$ uniquely determines its oriented difference $\mathbf{d} = \pm(\mathbf{b}' - \mathbf{b})$, so distinct lag rows are edge-disjoint. Thus the $\F_q$ simultaneous projection lemma of~\cite{Transfer2026} applies verbatim as a black box, producing an almost-complete cylinder in $[n]^d \times \F_q^{2h+1}$.
-  \item \emph{Round-robin carry-folding into cubical $[n']^d$.} Pad the finite abelian factor by at most $d-1$ private cyclic coordinates so that $m = dr$ is divisible by $d$. Fold the $dr$ coordinates of $\Z/q\Z$ in round-robin across axes $1, 2, \dots, d, 1, \dots, d$ using the same 1D common-carry digit set at each fold. Every axis scales identically by $(vq)^r$, keeping the bounding box strictly cubical $[n']^d$ with $n' = n(vq)^r$ while inflating normalized cost by at most $(1+\eta)^{dr} \to 1$.
-  \item \emph{$d$-Dimensional anchor-cube repair.} Take $v > n'$ and form the product set $v S' + P^d \subseteq [n' v]^d$. The number of uncovered coarse cells satisfies $H \le O_d((e' + 1/n')(n')^d)$. Adjoin the common anchor subcube $[l]^d$ together with $(\lfloor v/l \rfloor + 1)^d$ right-corner anchors per bad coarse cell. By the coordinate-wise division-with-remainder identity (formally verified in Lean~4 as \texttt{anchor\_cube\_repair\_dd}), every missing fine lag $r \in [v]^d$ is covered via $w_j + r_j = v - 1 - q_j l$ with $w_j < l$ and $q_j \le \lfloor v/l \rfloor$. Optimizing $l^d \asymp \sqrt{H v^d}$ gives total repair cost $O_d(\sqrt{H v^d}) = O_d(\sqrt{e' + 1/n'}) (n' v)^{d/2} = o(N^{d/2})$. \qedhere
+  \item \emph{Cubical window discretization on $[n]^d$.} Choose integers $k \gg t \gg 1$ and put $n := k + t$. For each $x \in [0,1]^d$, let $b(x) := (\lfloor k x_1 \rfloor, \dots, \lfloor k x_d \rfloor) \in [k+1]^d$, and deposit the measure $\mu$ uniformly over the $t^d$ grid sites $\prod_{r=1}^d [b_r(x), b_r(x) + t) \subseteq [n]^d$, defining discrete weights $w_{\mathbf{i}} := \mu\big(\{x \in [0,1]^d : \mathbf{i} - b(x) \in [t]^d\}\big)$ for $\mathbf{i} \in [n]^d$. Clearly $\sum_{\mathbf{i} \in [n]^d} w_{\mathbf{i}} = t^d \|\mu\|$. For any interior lag $\mathbf{d} \in \Z^d$ with $\|\mathbf{d}\|_\infty \le k - t + 1$, the overlap count between the cubes $b(x) + [t]^d$ and $b(y) + [t]^d - \mathbf{d}$ factorizes coordinatewise:
+  \[
+    \sum_{\mathbf{i} \in [n]^d} w_{\mathbf{i}} w_{\mathbf{i}+\mathbf{d}}
+    = \iint_{[0,1]^d \times [0,1]^d} \prod_{r=1}^d \big(t - |b_r(y) - b_r(x) - d_r|\big)_+\,d\mu(x)\,d\mu(y).
+  \]
+  Since $|k(y_r - x_r) - (b_r(y) - b_r(x))| < 1$, we have $(t - |b_r(y) - b_r(x) - d_r|)_+ \ge (t - 1 - |k(y_r - x_r) - d_r|)_+$. Using $\mu * \tilde\mu \ge \Leb|_{[-1,1]^d}$ and integrating the $d$-fold tent kernel over $[-1,1]^d$ yields
+  \[
+    \sum_{\mathbf{i} \in [n]^d} w_{\mathbf{i}} w_{\mathbf{i}+\mathbf{d}}
+    \;\ge\; \prod_{r=1}^d \int_{-1}^{1} (t - 1 - |k u_r - d_r|)_+\,du_r
+    \;=\; \left(\frac{(t-1)^2}{k}\right)^d
+    \;=\; \left(\frac{t^2}{n}\right)^d (1 - o(1)).
+  \]
+  \item \emph{Matching sampling and black-box $\F_q$ simultaneous projection.} Partition nonzero interior lags into antipodal pairs $\{\mathbf{d}, -\mathbf{d}\}$ by choosing the lexicographically positive representative $\mathbf{d} >_{\mathrm{lex}} 0$. Sampling independent Poisson/Bernoulli multiplicities proportional to $w_{\mathbf{i}}$ (as in~\cite[Sec.~2]{Transfer2026}) preserves the bounded-degree pair covariance (every pair $(\mathbf{i}, \mathbf{i}+\mathbf{d})$ intersects at most $2$ other pairs of the same shift $\mathbf{d}$), and deleting length-3 arithmetic progressions $(\mathbf{i}, \mathbf{i}+\mathbf{d}, \mathbf{i}+2\mathbf{d})$ yields vertex-disjoint matchings $M_{\mathbf{d}}$ of size $q + 1$ for all but an $e'$-fraction of lags. Crucially, any unordered edge $\{\mathbf{b}, \mathbf{b}'\} \subset [n]^d$ uniquely determines its lexicographically positive difference $\mathbf{d} = \pm(\mathbf{b}' - \mathbf{b})$, so \emph{no two distinct lag rows share an edge}. Consequently, the simultaneous $\F_q$-projection lemma of~\cite[Lemma~3.1]{Transfer2026} applies verbatim as a black box without any geometric modification, producing a set $S \subseteq [n]^d \times \F_q^{2h+1}$ of normalized size $|S| / (n^d q^{2h+1})^{1/2} \le M_d + \varepsilon/3$ whose difference set covers all but an $e'$-fraction of lags in $[-n,n]^d \times \F_q^{2h+1}$.
+  \item \emph{Round-robin cubical carry-folding.} Write $G := \F_q^{2h+1} \cong (\Z/q\Z)^{2h+1}$ and let $s \in \{0, \dots, d-1\}$ be chosen so that $m := 2h + 1 + s = dr$ is divisible by $d$. Adjoin $s$ auxiliary cyclic factors $\Z/q\Z$ by taking the Cartesian product of $S$ with a near-optimal cyclic difference basis $B_q \subseteq \Z/q\Z$ of size $|B_q| \le (1+\eta)\sqrt{q}$ on each auxiliary coordinate (for large prime $q$, Singer difference sets give $|B_q| = \sqrt{q} + O(1)$). Now fold the $dr$ cyclic coordinates sequentially in \emph{round-robin} order across axes $1, 2, \dots, d, 1, \dots, d$ using the 1D carry-digit set $\mathrm{CarryDigits}(v)$ of~\cite[Sec.~4]{Transfer2026} at each step. Each fold expands one axis by a factor $v q$ and multiplies the normalized cost by at most $(1+\eta)$. After $dr$ folds, every axis has been expanded by the identical factor $(v q)^r$, producing a strictly cubical set $S' \subseteq [n']^d$ with $n' = n (v q)^r$, normalized size $|S'| / (n')^{d/2} \le (1+\eta)^{dr + s}(M_d + \varepsilon/3)$, and uncovered coarse lag fraction at most $e' + O_d(1/n')$.
+  \item \emph{$d$-Dimensional anchor-cube repair.} Choose an integer $v > n'$ and a complete $d$-dimensional ruler $P \subseteq [v]^d$ of size $|P| = O_d(v^{d/2})$ (for example, the discretized face-corner construction of Theorem~\ref{thm:scaling}(2)), and form the block product $A_0 := v S' + P \subseteq [n' v]^d$. The number of uncovered coarse lag vectors $\mathbf{u} \in [-(n'-1), n'-1]^d \setminus (S' - S')$ satisfies $H \le C_d (e' + 1/n')(n')^d$. For an integer parameter $1 \le l \le v$, adjoin to $A_0$ the $2^d$ corner anchor subcubes $\{0, n'v - l\}^d + [l]^d$ together with $(\lfloor v/l \rfloor + 1)^d$ grid anchors per bad coarse cell $\mathbf{u}$ (anchored against the unique corner subcube corresponding to the orthant of $\mathbf{u}$). By the exact coordinatewise division-with-remainder identity (formally verified in Lean~4 as \texttt{anchor\_cube\_repair\_dd}), for every fine remainder $r \in [v]^d$ there exist $q_j \le \lfloor v/l \rfloor$ and $w_j < l$ satisfying $q_j l \le v - 1$ and $w_j + r_j = v - 1 - q_j l$, covering every missing fine lag $v\mathbf{u} + r$. Balancing $l^d \asymp \sqrt{H v^d}$ via $l := \max\big(1, \lfloor (H v^d)^{1/(2d)} \rfloor\big)$ yields total repair cardinality
+  \[
+    2^d l^d + H\left(\left\lfloor \frac{v}{l} \right\rfloor + 1\right)^d
+    = O_d\!\left(\sqrt{H v^d}\right)
+    = O_d\!\left(\sqrt{e' + 1/n'}\right) (n' v)^{d/2}.
+  \]
+  Choosing $e', 1/n', \eta$ sufficiently small makes $|A| / (n' v)^{d/2} \le M_d + \varepsilon$. Finally, standard block-padding covers all sufficiently large spans $N$ with $F_d(N)/N^{d/2} \le M_d + 2\varepsilon$. \qedhere
 \end{enumerate}
 \end{proof}
 
@@ -182,7 +205,7 @@ Hence $2^{-(d-k)/2} \nu_k$ is $k$-dimensional feasible with mass $2^{-(d-k)/2} \
 
 \section{Zero-Float Certified 2D, 3D, and 4D Non-Tensorizability}\label{sec:certs}
 
-To sharpen the universal upper bound in dimensions $d = 2, 3$, we refine $\mu_d^{\mathrm{face}}$ by replacing the uniform bulk with a continuous piecewise-multilinear density $f$ on an $m^d$ grid of $[0,1]^d$ that is reflection-symmetric in $x_2, \dots, x_d$, paired with $2^{d-1}$ equal face-corner atoms of weight $c = c_{\mathrm{num}}/c_{\mathrm{den}}$ at $\{0\} \times \{0,1\}^{d-1}$:
+To sharpen the universal upper bound in dimensions $d \in \{2, 3, 4\}$, we refine $\mu_d^{\mathrm{face}}$ by replacing the uniform bulk with a continuous piecewise-multilinear density $f$ on an $m^d$ grid of $[0,1]^d$ that is reflection-symmetric in $x_2, \dots, x_d$, paired with $2^{d-1}$ equal face-corner atoms of weight $c = c_{\mathrm{num}}/c_{\mathrm{den}}$ at $\{0\} \times \{0,1\}^{d-1}$:
 \[
   \mu_d = \frac{c_{\mathrm{num}}}{c_{\mathrm{den}}} \sum_{v \in \{0,1\}^{d-1}} \delta_{(0, v)} + f(x)\,dx.
 \]
@@ -217,9 +240,15 @@ Using AST-audited zero-float integer verifiers based on exact 3-prime Number The
 \label{fig:2d_density}
 \end{figure}
 
-\begin{remark}[Spontaneous $D_4 \to \Z_2$ Symmetry Breaking]
+\begin{remark}[Spontaneous $D_4 \to \Z_2$ Symmetry Breaking, 4D Topological Transition, and Approach to $\sqrt{2}$]
 Unbiased free optimization of an unrestricted nonnegative discrete measure on $\{0,\dots,19\}^2$ (L-BFGS-B from 6 distinct initializations, including random starts, 4-corner $D_4$-symmetric starts, and 1D$\times$1D products) converged in all 6 runs to the identical global optimum (up to $90^\circ$ rotation): two adjacent corner atoms of weight $\approx 0.369$, negligible singular edge mass, and the D-shaped zero-density void adjacent to $(0, 1/2)$ shown in Figure~\ref{fig:2d_density}. Likewise, unbiased 3D optimization on $\{0,\dots,9\}^3$ from 4-face-corner, tetrahedral, and $2\mathrm{D}\times 1\mathrm{D}$ product starts all collapsed to the 4-face-corner topology on a single face $\{0\}\times\{0,1\}^2$.
+
+In $d = 4$, however, unbiased free optimization on $\{0,\dots,4\}^4$ reveals a \emph{topological transition}: both random and $2\mathrm{D}\times 2\mathrm{D}$ product initializations converge to a 4-corner stratified configuration ($c_{4,\mathrm{disc}} \approx 4.7020$) that strictly outperforms the 8-face-corner local basin ($c_{4,\mathrm{disc}} \approx 4.7859$, $-1.75\%$), showing that even our certified 4D bound $c_4 < 5.457124$ can be sharpened further using codimension-2 face-supported measures. Across $d = 1, 2, 3, 4, 5$, the upper gap $\sqrt{2} - \alpha_d$ shrinks by roughly a factor of two per dimension: $0.3107$ ($d=1$), $0.2380$ ($d=2$), $0.1164$ ($d=3$), $0.0499$ ($d=4$), and $0.0234$ ($d=5$, where a 16-face-corner multilinear nodal probe at $m=6$ gives $c_5 \approx 7.868 < 8.0$, $\alpha_5 \approx 1.3908$).
 \end{remark}
+
+\begin{conjecture}[Exact High-Dimensional Limit]\label{conj:alpha_inf}
+The monotone limit satisfies $\alpha_\infty = \lim_{d\to\infty} c_d / 2^{d/2} = \sqrt{2}$, with exponential convergence $\sqrt{2} - \alpha_d = \exp(-\Theta(d))$.
+\end{conjecture}
 
 \section{Universal Spectral Barrier and Convexification Collapse}\label{sec:barrier}
 
@@ -313,7 +342,7 @@ A.~Saarela and J.~Vanhatalo, \emph{Two-dimensional sparse rulers}, Electron.\ J.
 \bibitem{ChenGu2026}
 Z.~Chen and X.~Gu, \emph{Improved bounds for sparse rulers}, arXiv:2610.18888 (2026).
 \bibitem{Transfer2026}
-Anonymous preprint, \emph{A Transfer Theorem and an Effective Series for the Restricted Sparse-Ruler Constant} (Erd\H{o}s Problem~170), dated November~27, 2026.
+Anonymous, \emph{A Transfer Theorem and an Effective Series for the Restricted Sparse-Ruler Constant} (Erd\H{o}s Problem~170), AIRR.SCIENCE working paper \texttt{ARR-2026-3Y19VD63TP8SHBP5 v1} (November~27, 2026), \url{https://airr.science/papers/ARR-2026-3Y19VD63TP8SHBP5/}.
 \end{thebibliography}
 
 \end{document}
