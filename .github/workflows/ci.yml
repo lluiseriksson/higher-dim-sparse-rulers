@@ -18,12 +18,19 @@ jobs:
           curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
 
-      - name: Check zero sorry & zero native_decide
+      - name: Check zero sorry & zero native_decide (outside comments)
         run: |
-          if grep -En '\b(sorry|admit|native_decide)\b' lean/HigherDimSparseRulers.lean; then
-            echo "Forbidden tactic found!"
-            exit 1
-          fi
+          python3 -c '
+          import re, pathlib, sys
+          s = pathlib.Path("lean/HigherDimSparseRulers.lean").read_text(encoding="utf-8")
+          s = re.sub(r"/-.*?-/", "", s, flags=re.S)
+          s = re.sub(r"--.*", "", s)
+          bad = re.findall(r"\b(sorry|admit|native_decide)\b", s)
+          if bad:
+              print("Forbidden tactic found:", bad)
+              sys.exit(1)
+          print("Zero sorry / admit / native_decide in code: PASS")
+          '
 
       - name: Compile HigherDimSparseRulers.lean (-DwarningAsError=true)
         working-directory: lean
