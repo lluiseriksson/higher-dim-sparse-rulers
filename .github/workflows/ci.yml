@@ -1,0 +1,61 @@
+name: Verify Lean 4 & Zero-Float Certificates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  lean4:
+    name: Lean 4.36.0 Kernel Verification
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan & Lean 4.36.0
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+
+      - name: Check zero sorry & zero native_decide
+        run: |
+          if grep -En '\b(sorry|admit|native_decide)\b' lean/HigherDimSparseRulers.lean; then
+            echo "Forbidden tactic found!"
+            exit 1
+          fi
+
+      - name: Compile HigherDimSparseRulers.lean (-DwarningAsError=true)
+        working-directory: lean
+        run: |
+          lean --version
+          lake env lean -DwarningAsError=true HigherDimSparseRulers.lean | tee ../lean_axioms.log
+          if grep -E 'sorryAx|ofReduceBool|trustCompiler' ../lean_axioms.log; then
+            echo "Non-standard axiom detected!"
+            exit 1
+          fi
+
+  zero-float-python:
+    name: Zero-Float Integer & Exact Symbolic Verifiers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install sympy
+        run: pip install sympy
+
+      - name: Run 2D piecewise-constant zero-float verifier (AST-audited)
+        run: python scripts/verify_2d_zero_float.py
+
+      - name: Run 2D bicubic Bernstein zero-float verifier (AST-audited)
+        run: python scripts/verify_2d_bicubic_zero_float.py
+
+      - name: Run 3D tricubic Bernstein zero-float verifier (AST-audited, m=16)
+        run: python scripts/verify_3d_tricubic_zero_float.py cert_3d_tricubic_m16.json
+
+      - name: Run exact symbolic theorem verifier
+        run: python scripts/verify_theorems_exact.py

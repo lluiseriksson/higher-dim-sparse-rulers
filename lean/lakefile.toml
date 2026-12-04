@@ -1,0 +1,6 @@
+name = "higher_dim_sparse_rulers"
+version = "0.1.0"
+defaultTargets = ["HigherDimSparseRulers"]
+
+[[lean_lib]]
+name = "HigherDimSparseRulers"

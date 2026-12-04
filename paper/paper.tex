@@ -1,0 +1,311 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.0in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=NavyBlue,citecolor=NavyBlue,urlcolor=NavyBlue]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Leb}{\operatorname{Leb}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\sinc}{\operatorname{sinc}}
+
+\title{\bfseries Higher-Dimensional Restricted Sparse Rulers:\\
+Exact Asymptotic Scaling, Strict Non-Tensorizability,\\
+Spectral Barriers, and Unrestricted Difference Bases}
+
+\author{
+  Lluis Eriksson\\[4pt]
+  \normalsize Independent Researcher, \"Ostersund, Sweden\\
+  \normalsize \texttt{editor@airr.science}
+}
+
+\date{December 4, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Building on the 1D continuous transfer framework for Erd\H{o}s Problem~170 (restricted sparse rulers), we establish the exact higher-dimensional theory for $d$-dimensional restricted sparse rulers $A \subseteq \{0,\dots,N\}^d$ satisfying $[-N,N]^d \cap \Z^d \subseteq A - A$, with asymptotic constant $c_d := \lim_{N\to\infty} F_d(N)/N^{d/2}$.
+First, we lift the window--matching--$\F_q$-projection--carry-folding pipeline to $\Z^d$ using round-robin cubical carry-folding and a $d$-dimensional anchor-cube repair lemma (Theorem~\ref{thm:transfer}).
+Second, combining a marginal-projection lower bound with an explicit face-corner plus bulk measure $\mu_d^{\mathrm{face}}$, we prove that the normalized sequence $\alpha_d := c_d / 2^{d/2}$ is monotone non-decreasing and uniformly bounded above by $\sqrt{2}$, yielding existence of $\alpha_\infty := \lim_{d\to\infty} c_d/2^{d/2} \in [c_1/\sqrt{2}, \sqrt{2}] \subset (1.1032939, 1.4142136]$, the exact exponential base $\lim_{d\to\infty} c_d^{1/d} = \sqrt{2}$, closed-form 4D non-tensorizability $c_4 \le 4\sqrt{2} < K_0^2 \le c_1^4$, and universal exponential non-tensorizability against every fixed block dimension $k \ge 1$ (Theorem~\ref{thm:scaling}).
+Third, using AST-audited zero-float integer certificates via 3-prime Number Theoretic Transforms and exact bicubic/tricubic Bernstein positivity, we prove strict non-tensorizability in 2D and 3D:
+\[
+  2.20658888 < c_2 < 2.3523544921 < K_0 \le c_1^2, \qquad
+  3.12058792 < c_3 < 3.6707159542 < c_2^{\mathrm{ub}} c_1^{\mathrm{ub}} < c_1^3,
+\]
+and $c_4 \le c_2^2 < 5.53357166 < 4\sqrt{2} < c_1^4$ (Theorem~\ref{thm:certs}). Unbiased free optimization reveals spontaneous $D_4 \to \Z_2$ symmetry breaking onto two adjacent corner atoms plus a smooth bulk density featuring a D-shaped zero-density void.
+Fourth, we prove a universal Leech--Fourier spectral barrier ($c_d^2 \ge 2^{d-1} K_0$ is the exact ceiling of all negative-definite cosine kernels in $\R^d$, strictly below our marginal floor $2^{d-1} c_1^2$) and document numerical collapse of doubly-nonnegative ($\mathcal{DNN}$), Parrilo Level-1 copositive ($\mathcal{K}_1$), and completely-positive ($\mathcal{CP}$) relaxations to $2^{d-1}\mathrm{SDP}_1$ (Theorem~\ref{thm:barrier}).
+Finally, we prove the unrestricted difference-basis transfer theorem $d^* = 1/\mathcal{A}$ (Theorem~\ref{thm:unrestricted}) and a quantitative 1D endpoint-atom exclusion $a_0 a_1 < 95/100000$ (Theorem~\ref{thm:atom}).
+Core algebraic lemmas and a native-kernel 2D certificate ($c_2 < 2.42199 < K_0 \le c_1^2$) are formally verified in Lean~4.36.0 (\texttt{0 sorry}, \texttt{0 native\_decide}, standard axioms only).
+\end{abstract}
+
+\noindent\textbf{Repository \& Machine Verification:}
+\url{https://github.com/lluiseriksson/higher-dim-sparse-rulers} (MIT code/Lean, CC-BY-4.0 text).
+
+\section{Introduction}
+
+For an integer $N \ge 1$, a \emph{restricted sparse ruler} (or \emph{restricted difference basis}) of span $N$ is a subset $A \subseteq \{0,1,\dots,N\}$ such that $\{0,1,\dots,N\} \subseteq A - A$. Estimating $F_1(N) := \min |A|$ and the limiting constant $c_1 := \lim_{N\to\infty} F_1(N)/\sqrt{N}$ (often written $\rho = c_1^2$) is Erd\H{o}s Problem~170, rooted in the classical works of R\'edei--R\'enyi~\cite{RedeiRenyi1949}, Leech~\cite{Leech1956}, and Wichmann~\cite{Wichmann1963}. Leech proved $c_1^2 \ge K_0 := 2 - 2\cos\theta = 2.4344672564\ldots$ where $\theta \approx 4.4934094579$ is the smallest positive root of $\tan\theta = \theta$, while recent advances by Kravitz~\cite{Kravitz2021}, Chen--Gu~\cite{ChenGu2026}, Saarela--Vanhatalo~\cite{SaarelaVanhatalo2026}, and the November~2026 continuous transfer theorem~\cite{Transfer2026} established that
+\begin{equation}\label{eq:1d_enclosure}
+  c_1 = \min\big\{\|\mu\| : \mu \ge 0,\; \supp(\mu) \subseteq [0,1],\; \mu * \tilde\mu \ge \Leb|_{[-1,1]}\big\}
+  \in (1.5602939647,\, 1.5610178217),
+\end{equation}
+where $\tilde\mu(E) := \mu(-E)$ and $\|\mu\| := \mu([0,1])$.
+
+In higher dimensions $d \ge 2$, a \emph{$d$-dimensional restricted sparse ruler} of span $N$ is a finite set $A \subseteq \{0,\dots,N\}^d$ whose difference set covers the entire integer cube $[-N,N]^d \cap \Z^d \subseteq A - A$. Write
+\[
+  F_d(N) := \min\big\{|A| : A \subseteq \{0,\dots,N\}^d,\; [-N,N]^d \cap \Z^d \subseteq A - A\big\},
+  \qquad c_d := \lim_{N\to\infty} \frac{F_d(N)}{N^{d/2}}.
+\]
+A naive Cartesian product $A_1^d$ of 1D rulers gives $c_d \le c_1^d$ (and for Wichmann rulers, $c_2 \le 3$); Saarela--Vanhatalo~\cite{SaarelaVanhatalo2026} initiated systematic study of 2D sparse rulers. Until now, however, neither the exact variational characterization of $c_d$, nor its high-dimensional asymptotic growth rate, nor strict non-tensorizability $c_d < c_1^d$ for low dimensions $d = 2, 3, 4$, nor the exact transfer theorem for unrestricted difference bases ($d^* = 1/\mathcal{A}$) had been established.
+
+\begin{table}[t]
+\centering
+\caption{Certified enclosures for $c_d$, normalized constants $\alpha_d = c_d / 2^{d/2}$, and per-axis constants $c_d^{1/d}$.}
+\label{tab:enclosures}
+\small
+\begin{tabular}{@{}cllll@{}}
+\toprule
+$d$ & Lower bound on $c_d$ & Upper bound on $c_d$ & $\alpha_d = c_d/2^{d/2}$ & Comparison vs.\ tensor products \\
+\midrule
+$1$ & $1.5602939647$ \cite{Transfer2026} & $1.5610178217$ \cite{Transfer2026} & $(1.103294,\, 1.103807)$ & Baseline $c_1$ \\
+$2$ & $2.20658888$ (Thm.~\ref{thm:scaling}) & $\mathbf{2.3523544921}$ (Thm.~\ref{thm:certs}) & $(1.103294,\, 1.176178)$ & $< K_0 \le c_1^2$ ($-3.37\%$, $-21.59\%$ vs.\ $3$) \\
+$3$ & $3.12058792$ (Thm.~\ref{thm:scaling}) & $\mathbf{3.6707159542}$ (Thm.~\ref{thm:certs}) & $(1.103294,\, 1.297794)$ & $< c_2^{\mathrm{ub}} c_1^{\mathrm{ub}} \approx 3.6720 < c_1^3$ ($-3.37\%$) \\
+$4$ & $4.41317776$ (Thm.~\ref{thm:scaling}) & $\mathbf{5.53357166}$ ($c_2^2$) / $4\sqrt{2}$ & $(1.103294,\, 1.383393)$ & Closed-form $4\sqrt{2} < K_0^2 \le c_1^4$ \\
+$\ge 5$ & $2^{(d-1)/2} c_1$ & $\sqrt{2}\cdot 2^{d/2}$ ($\mu_d^{\mathrm{face}}$) & $(1.103294,\, \sqrt{2}]$ & $\lim_{d\to\infty} c_d^{1/d} = \sqrt{2} < c_k^{1/k}$ $\forall k \ge 1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{The $d$-Dimensional Transfer Theorem}\label{sec:transfer}
+
+Define the $d$-dimensional continuous variational constant
+\begin{equation}\label{eq:cd_var}
+  M_d := \inf\Big\{\|\mu\| : \mu \ge 0,\; \supp(\mu) \subseteq [0,1]^d,\; \mu * \tilde\mu \ge \Leb|_{[-1,1]^d}\Big\}.
+\end{equation}
+By weak-* compactness of probability measures on $[0,1]^d$ and lower semicontinuity of mass, the infimum in~\eqref{eq:cd_var} is attained.
+
+\begin{theorem}[$d$-Dimensional Transfer Theorem]\label{thm:transfer}
+For every integer $d \ge 1$, the limit $c_d := \lim_{N\to\infty} F_d(N)/N^{d/2}$ exists and equals $M_d$.
+\end{theorem}
+
+\begin{proof}[Proof outline]
+\emph{Converse ($F_d(N)/N^{d/2} \ge M_d - o(1)$).}
+Given any complete $d$-dimensional ruler $A \subseteq \{0,\dots,N\}^d$, define the smoothed measure
+\[
+  \mu_A := (N+1)^{-d/2} \sum_{a \in A} \mathbf{1}_{\prod_{r=1}^d [a_r/(N+1),\, (a_r+1)/(N+1)]}\,\Leb_d
+\]
+supported on $[0,1]^d$ with total mass $\|\mu_A\| = |A|/(N+1)^{d/2}$. For any $t \in (-N/(N+1), N/(N+1))^d$, writing $t_r = (k_r + \theta_r)/(N+1)$ with $k_r \in \Z$ and $\theta_r \in [0,1)$, each of the $2^d$ surrounding integer lags $k + \epsilon$ ($\epsilon \in \{0,1\}^d$) lies in $[-N,N]^d \subseteq A - A$, so the multilinear hat kernel gives $(\mu_A * \tilde\mu_A)(t) \ge \sum_{\epsilon \in \{0,1\}^d} \prod_{r=1}^d ((1-\epsilon_r)(1-\theta_r) + \epsilon_r \theta_r) = 1$. Rescaling by $(N+1)/N$ yields $\liminf_{N\to\infty} F_d(N)/N^{d/2} \ge M_d$.
+
+\emph{Forward transfer ($\limsup_{N\to\infty} F_d(N)/N^{d/2} \le M_d$).}
+The five-stage transfer engine of~\cite{Transfer2026} lifts to $\Z^d$ with three $d$-dimensional adaptations:
+\begin{enumerate}
+  \item \emph{Cubical window discretization on $[n]^d$ ($n = k+t$).} Each $x \in [0,1]^d$ deposits weight across the $t^d$ grid sites $\prod_{r=1}^d [\lfloor k x_r \rfloor, \lfloor k x_r \rfloor + t) \subset [n]^d$. For every interior lag $\mathbf{d} \in \{-(k-t+1),\dots,k-t+1\}^d$, the overlap count factorizes across coordinates as $\prod_{r=1}^d (t - |b_{y,r} - b_{x,r} - d_r|)_+$, giving total weight $t^d \|\mu\|$ and discrete autocorrelation $\sum_{\mathbf{i}} w_{\mathbf{i}} w_{\mathbf{i}+\mathbf{d}} \ge (t(t-1)/k)^d$.
+  \item \emph{Matching sampling and black-box $\F_q$ projection.} Orient each antipodal lag pair $\{\mathbf{d}, -\mathbf{d}\}$ lexicographically ($\mathbf{d} >_{\mathrm{lex}} 0$). Any unordered pair $\{\mathbf{b}, \mathbf{b}'\} \subset [n]^d$ uniquely determines its oriented difference $\mathbf{d} = \pm(\mathbf{b}' - \mathbf{b})$, so distinct lag rows are edge-disjoint. Thus the $\F_q$ simultaneous projection lemma of~\cite{Transfer2026} applies verbatim as a black box, producing an almost-complete cylinder in $[n]^d \times \F_q^{2h+1}$.
+  \item \emph{Round-robin carry-folding into cubical $[n']^d$.} Pad the finite abelian factor by at most $d-1$ private cyclic coordinates so that $m = dr$ is divisible by $d$. Fold the $dr$ coordinates of $\Z/q\Z$ in round-robin across axes $1, 2, \dots, d, 1, \dots, d$ using the same 1D common-carry digit set at each fold. Every axis scales identically by $(vq)^r$, keeping the bounding box strictly cubical $[n']^d$ with $n' = n(vq)^r$ while inflating normalized cost by at most $(1+\eta)^{dr} \to 1$.
+  \item \emph{$d$-Dimensional anchor-cube repair.} Take $v > n'$ and form the product set $v S' + P^d \subseteq [n' v]^d$. The number of uncovered coarse cells satisfies $H \le O_d((e' + 1/n')(n')^d)$. Adjoin the common anchor subcube $[l]^d$ together with $(\lfloor v/l \rfloor + 1)^d$ right-corner anchors per bad coarse cell. By the coordinate-wise division-with-remainder identity (formally verified in Lean~4 as \texttt{anchor\_cube\_repair\_dd}), every missing fine lag $r \in [v]^d$ is covered via $w_j + r_j = v - 1 - q_j l$ with $w_j < l$ and $q_j \le \lfloor v/l \rfloor$. Optimizing $l^d \asymp \sqrt{H v^d}$ gives total repair cost $O_d(\sqrt{H v^d}) = O_d(\sqrt{e' + 1/n'}) (n' v)^{d/2} = o(N^{d/2})$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\section{Monotone Corridor and Exact High-Dimensional Scaling Law}\label{sec:scaling}
+
+\begin{theorem}[Monotonicity, Exact Scaling Base, and Universal Exponential Non-Tensorizability]\label{thm:scaling}
+Define the normalized constant $\alpha_d := c_d / 2^{d/2}$ for $d \ge 1$. Then:
+\begin{enumerate}
+  \item \textbf{(Marginal Projection Monotonicity)} For all integers $1 \le k \le d$,
+  \begin{equation}\label{eq:monotone}
+    \alpha_k = \frac{c_k}{2^{k/2}} \;\le\; \frac{c_d}{2^{d/2}} = \alpha_d.
+  \end{equation}
+  In particular, $c_d \ge 2^{(d-1)/2} c_1$, giving $c_2 > 2.20658888$, $c_3 > 3.12058792$, and $c_4 > 4.41317776$.
+  \item \textbf{(Universal Face-Corner Ceiling)} For every $d \ge 1$, the explicit measure
+  \begin{equation}\label{eq:face_measure}
+    \mu_d^{\mathrm{face}} := 2^{-(d-1)/2} \sum_{v \in \{0,1\}^{d-1}} \delta_{(0, v)} \;+\; 2^{(d-1)/2}\,\Leb|_{[0,1]^d}
+  \end{equation}
+  is feasible on $[0,1]^d$ with total mass $\|\mu_d^{\mathrm{face}}\| = 2^{(d+1)/2} = \sqrt{2}\cdot 2^{d/2}$, so $\alpha_d \le \sqrt{2}$.
+  \item \textbf{(Existence of $\alpha_\infty$ and Exact Exponential Base)} The limit
+  \[
+    \alpha_\infty := \lim_{d\to\infty} \frac{c_d}{2^{d/2}} \;\in\; \left[\frac{c_1}{\sqrt{2}},\, \sqrt{2}\right] \;\subset\; (1.1032939,\, 1.4142136]
+  \]
+  exists, and consequently $\lim_{d\to\infty} c_d^{1/d} = \sqrt{2}$.
+  \item \textbf{(Closed-Form 4D Non-Tensorizability)} $c_4 \le 4\sqrt{2} < 5.65685425 < 5.926631 < K_0^2 \le c_1^4$.
+  \item \textbf{(Universal Exponential Non-Tensorizability)} For every fixed block dimension $k \ge 1$,
+  \[
+    \lim_{d\to\infty} \left(\frac{c_d}{c_k^{d/k}}\right)^{1/d}
+    = \frac{\sqrt{2}}{c_k^{1/k}}
+    \;\le\; \alpha_1^{-1/k}
+    \;<\; (1 - \cos\theta)^{-1/(2k)} \;<\; 1.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Let $\mu$ be any feasible measure on $[0,1]^d$ with $\mu * \tilde\mu \ge \Leb|_{[-1,1]^d}$, and let $\pi_k : [0,1]^d \to [0,1]^k$ project onto the first $k$ coordinates. Setting $\nu_k := (\pi_k)_* \mu$, for every Borel set $E \subseteq [-1,1]^k$,
+\[
+  (\nu_k * \tilde\nu_k)(E) = (\mu * \tilde\mu)\big(E \times [-1,1]^{d-k}\big) \ge 2^{d-k}\,\Leb_k(E).
+\]
+Hence $2^{-(d-k)/2} \nu_k$ is $k$-dimensional feasible with mass $2^{-(d-k)/2} \|\mu\|$. Taking infima gives $c_k \le 2^{-(d-k)/2} c_d$, which is~\eqref{eq:monotone}.
+
+(2) For any lag $t = (t_1, \dots, t_d) \in (0,1) \times (-1,1)^{d-1}$ with $t_j \neq 0$ for $j \ge 2$, choose the unique corner $v(t) = (0, v_2, \dots, v_d) \in \{0\} \times \{0,1\}^{d-1}$ with $v_j = 0$ if $t_j > 0$ and $v_j = 1$ if $t_j < 0$. Then $v(t) + t \in (0,1)^d$ (verified formally in Lean~4 as \texttt{faceCorner\_mem\_cube}), so the single corner--bulk cross term contributes Lebesgue density $2^{-(d-1)/2} \cdot 2^{(d-1)/2} = 1$. Centrosymmetry $t \mapsto -t$ covers $t_1 < 0$, and the hyperplanes $\{t_j = 0\}$ have measure zero. The mass is $2^{d-1}\cdot 2^{-(d-1)/2} + 2^{(d-1)/2} = 2^{(d+1)/2} = \sqrt{2}\cdot 2^{d/2}$ (\texttt{face\_measure\_mass\_sq}).
+
+(3) Immediate from (1) and (2): $\alpha_d$ is monotone non-decreasing and bounded above by $\sqrt{2}$, so $\alpha_\infty = \lim_{d\to\infty} \alpha_d$ exists in $[\alpha_1, \sqrt{2}]$, and $c_d^{1/d} = \alpha_d^{1/d}\sqrt{2} \to \sqrt{2}$.
+
+(4) Setting $d=4$ in (2) gives $c_4^2 \le 32$, whereas $K_0 > 24344/10000$ satisfies $32 \cdot 10000^4 < 24344^4$ (\texttt{d4\_strictly\_beats\_c1\_pow\_4}).
+
+(5) By (1), $c_k \ge 2^{(k-1)/2} c_1 = \alpha_1 \cdot 2^{k/2}$, whence $c_k^{1/k} \ge \alpha_1^{1/k} \sqrt{2} > \sqrt{2}$ since $\alpha_1 \ge \sqrt{K_0/2} = \sqrt{1 - \cos\theta} > 1.10328 > 1$. Combining with (3) gives $(c_d / c_k^{d/k})^{1/d} \to \sqrt{2}/c_k^{1/k} \le \alpha_1^{-1/k} < 1$ (\texttt{exponential\_decay\_monotone}).
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig2_dim_scaling.pdf}
+\caption{Left: Monotone corridor for $\alpha_d = c_d / 2^{d/2} \in [c_1/\sqrt{2}, \sqrt{2}]$ versus exponential divergence of 1D and 2D tensor products. Right: Certified enclosures for the per-axis constant $c_d^{1/d} \to \sqrt{2}$.}
+\label{fig:scaling}
+\end{figure}
+
+\section{Zero-Float Certified 2D, 3D, and 4D Non-Tensorizability}\label{sec:certs}
+
+To sharpen the universal upper bound in dimensions $d = 2, 3$, we refine $\mu_d^{\mathrm{face}}$ by replacing the uniform bulk with a continuous piecewise-multilinear density $f$ on an $m^d$ grid of $[0,1]^d$ that is reflection-symmetric in $x_2, \dots, x_d$, paired with $2^{d-1}$ equal face-corner atoms of weight $c = c_{\mathrm{num}}/c_{\mathrm{den}}$ at $\{0\} \times \{0,1\}^{d-1}$:
+\[
+  \mu_d = \frac{c_{\mathrm{num}}}{c_{\mathrm{den}}} \sum_{v \in \{0,1\}^{d-1}} \delta_{(0, v)} + f(x)\,dx.
+\]
+By symmetry, feasibility on the positive orthant $(0,1)^d$ implies feasibility on all $2^d$ orthants of $(-1,1)^d$.
+
+\subsection{Exact Bicubic and Tricubic Bernstein Certification}
+
+On each 1D cell $p(x) = a_0(1-x) + a_1 x$ and $q(y) = b_0(1-y) + b_1 y$ ($x, y \in [0,1]$), the autocorrelation at lag $d + s$ ($s \in [0,1]$) splits into two exact cubic polynomials $I_0(s) = \int_s^1 p(x)q(x-s)\,dx$ and $I_1(s) = \int_0^s p(x)q(x+1-s)\,dx$. Expanding in the degree-3 Bernstein basis $B_{3,r}(s) = \binom{3}{r} s^r (1-s)^{3-r}$ yields exact integer matrices $18\,M^{(0)}_r, 18\,M^{(1)}_r \in \Z^{2\times 2}_{\ge 0}$:
+\[
+  18 M^{(0)}_0 = \begin{pmatrix}6&3\\3&6\end{pmatrix},\;
+  18 M^{(0)}_1 = \begin{pmatrix}3&0\\6&3\end{pmatrix},\;
+  18 M^{(0)}_2 = \begin{pmatrix}0&0\\6&0\end{pmatrix},\;
+  18 M^{(1)}_1 = \begin{pmatrix}0&6\\0&0\end{pmatrix},\;
+  18 M^{(1)}_2 = \begin{pmatrix}3&6\\0&3\end{pmatrix},\;
+  18 M^{(1)}_3 = \begin{pmatrix}6&3\\3&6\end{pmatrix},
+\]
+with $M^{(0)}_3 = M^{(1)}_0 = 0$. In dimension $d \in \{2, 3\}$, on every lag cell $\prod_{j=1}^d [d_j/m, (d_j+1)/m]$, the continuous density $c f + f * \tilde f$ is an exact degree-$(3,\dots,3)$ multivariate Bernstein polynomial whose $4^d$ Bernstein coefficients are exact integer linear combinations (with denominator $18^d c_{\mathrm{den}} m^d S^2$) of nodal values $U \in \Z_{\ge 0}^{(m+1)^d}$ and their exact integer cross-correlations. Since the Bernstein basis forms a nonnegative partition of unity on $[0,1]^d$ (formally verified in Lean~4 as \texttt{bernstein3\_ge\_min}), the minimum over all $4^d m^d$ integer Bernstein coefficients gives a 100\% rigorous lower bound on the continuous essential infimum over $[-1,1]^d$.
+
+\begin{theorem}[Zero-Float Certified Strict Non-Tensorizability in 2D, 3D, and 4D]\label{thm:certs}
+Using AST-audited zero-float integer verifiers based on exact 3-prime Number Theoretic Transforms (NTT) and the Chinese Remainder Theorem (CRT):
+\begin{enumerate}
+  \item \textbf{(2D)} $2.20658888 < c_2 < \mathbf{2.3523544921} < 2.43446725 < K_0 \le c_1^2$ (\texttt{cert\_2d\_bicubic\_m128.json}, SHA-256 \texttt{413ff5bdea8f3e5b}). This beats $c_1^2$ by $>3.37\%$ ($>6.63\%$ in squared mass) and beats the Wichmann product $3.0$ by $21.59\%$, independently of any Rouch\'e lower bound on $c_1$. Moreover, the Lean~4.36.0 kernel directly verifies the compact $16 \times 16$ bilinear witness \texttt{cert\_2d\_m16\_s100.json} by pure \texttt{rfl}/\texttt{decide}, proving $c_2 < 2.42199 < 2.43446 < K_0 \le c_1^2$.
+  \item \textbf{(3D)} $3.12058792 < c_3 < \mathbf{3.6707159542} < 3.672035 \approx c_2^{\mathrm{ub}} c_1^{\mathrm{ub}} < 3.798562 < c_1^3$ (\texttt{cert\_3d\_tricubic\_m24.json}, SHA-256 \texttt{af6a5177cad2ce80}; already at $m=16$, \texttt{cert\_3d\_tricubic\_m16.json} certifies $c_3 < 3.6718618954 < c_2^{\mathrm{ub}} c_1^{\mathrm{ub}}$). Thus our pure 3D 4-face-corner construction outperforms even the best certified $2\mathrm{D} \times 1\mathrm{D}$ product bound.
+  \item \textbf{(4D)} $4.41317776 < c_4 \le c_2^2 < \mathbf{5.53357166} < 4\sqrt{2} < 5.65685425 < 5.926874 < c_1^4$ (\texttt{d4\_bicubic\_c2\_sq\_beats\_face4}).
+\end{enumerate}
+\end{theorem}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig1_2d_density.pdf}
+\caption{Zero-float certified 2D bicubic witness ($m=128$, $c_2 < 2.352355$). Left: bulk density $f(x,y)$ on $[0,1]^2$ with two corner atoms $\frac{368}{1000}(\delta_{(0,0)} + \delta_{(0,1)})$ and the D-shaped zero-density void near $(0, 1/2)$. Right: horizontal cross-sections showing the smooth transition from the void to the boundary plateau $1/c \approx 2.717$.}
+\label{fig:2d_density}
+\end{figure}
+
+\begin{remark}[Spontaneous $D_4 \to \Z_2$ Symmetry Breaking]
+Unbiased free optimization of an unrestricted nonnegative discrete measure on $\{0,\dots,19\}^2$ (L-BFGS-B from 6 distinct initializations, including random starts, 4-corner $D_4$-symmetric starts, and 1D$\times$1D products) converged in all 6 runs to the identical global optimum (up to $90^\circ$ rotation): two adjacent corner atoms of weight $\approx 0.369$, negligible singular edge mass, and the D-shaped zero-density void adjacent to $(0, 1/2)$ shown in Figure~\ref{fig:2d_density}. Likewise, unbiased 3D optimization on $\{0,\dots,9\}^3$ from 4-face-corner, tetrahedral, and $2\mathrm{D}\times 1\mathrm{D}$ product starts all collapsed to the 4-face-corner topology on a single face $\{0\}\times\{0,1\}^2$.
+\end{remark}
+
+\section{Universal Spectral Barrier and Convexification Collapse}\label{sec:barrier}
+
+A natural question raised by Theorem~\ref{thm:scaling} is whether the marginal projection inequality $\alpha_1 \le \alpha_2$ is strict ($\alpha_1 < \alpha_2$), i.e., whether $c_2 > \sqrt{2}\,c_1 \approx 2.2076$. Remarkably, we prove that the entire classical class of Leech--Fourier negative-definite kernels is provably incapable of even matching our marginal floor $2^{d-1} c_1^2$:
+
+\begin{theorem}[Universal Leech--Fourier Barrier in Dimension $d$]\label{thm:barrier}
+For any probability measure $\sigma$ on $\R^d$, define the negative-definite cosine kernel $K_\sigma(t) := 1 - \int_{\R^d} \cos(\omega\cdot t)\,d\sigma(\omega) \ge 0$. Every feasible measure $\mu$ on $[0,1]^d$ satisfies $\|\mu\|^2 \ge \int_{[-1,1]^d} K_\sigma(t)\,dt$, and the supremum over all such kernels is achieved on 1D coordinate axes:
+\[
+  \sup_{\sigma \in \mathcal{P}(\R^d)} \int_{[-1,1]^d} K_\sigma(t)\,dt
+  \;=\; 2^d (1 - \cos\theta)
+  \;=\; 2^{d-1} K_0
+  \;<\; 2^{d-1} c_1^2.
+\]
+\end{theorem}
+
+\begin{proof}
+By Bochner's theorem, $\iint K_\sigma(x-y)\,d\mu(x)\,d\mu(y) = \|\mu\|^2 - \int |\hat\mu(\omega)|^2\,d\sigma(\omega) \le \|\mu\|^2$. Integrating over $[-1,1]^d$ yields
+\[
+  \int_{[-1,1]^d} K_\sigma(t)\,dt = 2^d \left(1 - \int_{\R^d} \prod_{r=1}^d \sinc(\omega_r)\,d\sigma(\omega)\right),
+\]
+where $\sinc(u) := (\sin u)/u \in [\cos\theta, 1]$ for all $u \in \R$ (with $0 < -\cos\theta < 1$). By induction on $d$ (formally verified in Lean~4 as \texttt{leech\_fourier\_prod\_step}), any product of $d$ reals in $[\cos\theta, 1]$ lies in $[\cos\theta, 1]$. Hence $\min_{\omega \in \R^d} \prod_{r=1}^d \sinc(\omega_r) = \cos\theta$, attained at $(\theta, 0, \dots, 0)$, giving supremum $2^d(1-\cos\theta) = 2^{d-1} K_0$. Since $c_1^2 > 2.434517 > K_0 = 2.434467\ldots$~\cite{Transfer2026}, this barrier lies strictly below the marginal projection bound $2^{d-1} c_1^2$.
+\end{proof}
+
+\begin{remark}[Empirical Collapse of $\mathcal{DNN}$, Parrilo $\mathcal{K}_1$, and $\mathcal{CP}$ Relaxations]
+Even more strikingly, on finite grids $\{0, \frac{1}{n-1}, \dots, 1\}^d$ with trapezoidal Lebesgue weights, solving the full doubly-nonnegative SDP
+\[
+  \mathrm{SDP}_d(n) := \sup\Big\{\int K : K \ge 0,\; S \succeq 0,\; K(x-y) + S(x,y) \le 1\Big\}
+\]
+gives $\mathrm{SDP}_2(n) = 2\,\mathrm{SDP}_1(n)$ to solver precision ($< 10^{-7}$) for all $n \in \{3,4,5,6,8,10,12\}$, and $\mathrm{SDP}_3(3) = 4\,\mathrm{SDP}_1(3)$. Upgrading $S$ from PSD to the Parrilo Level-1 copositive cone $\mathcal{K}_1$ ($n=3, 4$ in 2D, both pointwise and continuous) produces \emph{zero} improvement ($< 10^{-7}$). Directly minimizing over rank-$R$ completely-positive mixtures $X = \sum_{r=1}^R \mu_r \mu_r^T$ ($\mu_r \ge 0$) at $n=4$ reveals a sharp rank-1 gap: a single measure ($R=1$) requires $\|\mu\|^2 \ge 5.4455$, whereas a mixture of just $R=4$ nonnegative measures achieves $\sum_{r=1}^4 \|\mu_r\|^2 \approx 4.7060 \to 2\,\mathrm{SDP}_1(4) = 4.7042$ (a $+15.8\%$ convexification gap). By contrast, asymmetric non-Lebesgue product weights can break $\max(W_2\mathrm{SDP}_1(w_1), W_1\mathrm{SDP}_1(w_2))$ (e.g., gap $+0.0514$ at $n=5$). Proving $\alpha_2 > \alpha_1$ therefore appears to require genuinely non-quadratic (degree $\ge 4$ / rank-1) dual methods beyond the entire copositive cone.
+\end{remark}
+
+\section{Unrestricted Difference Bases and 1D Endpoint-Atom Exclusion}\label{sec:unrestricted}
+
+Let $k(N)$ be the minimum size of an \emph{unrestricted} difference basis $A \subset \Z$ covering $\{1,\dots,N\} \subseteq A - A$, and let $d^* := \lim_{N\to\infty} k(N)^2/N$ (R\'edei--R\'enyi~\cite{RedeiRenyi1949}, Leech~\cite{Leech1956}, Kravitz~\cite{Kravitz2021}). Let
+\[
+  \mathcal{A}^{-1} := \inf\Big\{\|\mu\|^2 : \mu \ge 0 \text{ compactly supported on } \R,\; \mu * \tilde\mu \ge \Leb|_{[-1,1]}\Big\}.
+\]
+
+\begin{theorem}[Unrestricted Difference-Basis Transfer]\label{thm:unrestricted}
+The limit $d^*$ satisfies $d^* = 1/\mathcal{A}$, and the analogous identity holds in $\Z^d$ for every $d \ge 1$.
+\end{theorem}
+
+\begin{proof}
+\emph{Converse ($d^* \ge 1/\mathcal{A}$).} Given any finite $A \subset \Z$ covering $\{1,\dots,N\} \subseteq A - A$, we also have $[-N,N]\cap\Z \subseteq A - A$ (Lean~4: \texttt{unrestricted\_signed\_coverage}). The histogram measure $\mu_A := N^{-1/2} \sum_{a \in A} \mathbf{1}_{[a/N,(a+1)/N]}\,dx$ is compactly supported on $\R$, has mass $\|\mu_A\| = |A|/\sqrt{N}$, and satisfies $(\mu_A * \tilde\mu_A)(t) \ge 1$ on $[-1,1]$ with \emph{zero boundary loss} (since every $t \in (-1,1)$ sits between integer lags $k, k+1 \in [-N,N]$). Thus $k(N)^2/N \ge 1/\mathcal{A}$ for every $N \ge 1$.
+
+\emph{Forward transfer ($d^* \le 1/\mathcal{A}$).} Given any compactly supported feasible $\mu$ on $[0, L]$ ($L \ge 1$), run the transfer pipeline of~\cite{Transfer2026} on $[0, L]$ (with lag window $[-1, 1]$ inside $[-L, L]$). Every stage carries over verbatim (in fact, lags near $\pm 1$ are strictly interior when $L > 1$), producing finite sets $A \subset [0, \lceil L N \rceil]$ covering $\{1,\dots,N\}$ with $|A|^2/N \le \|\mu\|^2 + \varepsilon$.
+\end{proof}
+
+\begin{remark}[Numerical Evidence for $d^* = \rho$]
+Exact continuous linear programming probes over $[0, L]$ for $L \in \{1.0, 1.15, 2\pi/\theta \approx 1.39831, 1.5, 2.0, 3.0\}$ consistently drove all mass on $(1, L]$ to zero, supporting the conjecture $d^* = \rho = c_1^2$.
+\end{remark}
+
+\begin{theorem}[Quantitative 1D Endpoint-Atom Exclusion]\label{thm:atom}
+Any 1D feasible measure $\mu$ on $[0,1]$ with $\|\mu\| \le 1.561018$ and endpoint atoms $a_0 := \mu(\{0\})$, $a_1 := \mu(\{1\})$ satisfies
+\[
+  2 a_0 a_1 (1 - \cos\theta) \le \|\mu\|^2 - K_0 < 0.00231 \implies a_0 a_1 < \frac{95}{100000} = 0.00095.
+\]
+\end{theorem}
+
+\begin{proof}
+Testing $\mu * \tilde\mu \ge \Leb|_{[-1,1]}$ against $1 - \cos(\theta t) \ge 0$ gives the residual identity $\iint (1 - \cos(\theta(x-y)))\,d(\mu*\tilde\mu - \Leb) = \|\mu\|^2 - K_0 - |\hat\mu(\theta)|^2$. Since the atom-pair contribution at lag $\pm 1$ is $2 a_0 a_1 (1 - \cos\theta)$ with $1 - \cos\theta = K_0/2 > 1.21723$ and $\|\mu\|^2 - K_0 < 1.561018^2 - 2.43446725 < 0.00231$, we obtain $a_0 a_1 < 0.00231 / 2.43446 < 95/100000$ (Lean~4: \texttt{endpoint\_atom\_product\_exclusion}).
+\end{proof}
+
+\section{Formal Verification and Reproducibility}\label{sec:verification}
+
+All code, certificates, and Lean~4.36.0 proofs are publicly archived at \url{https://github.com/lluiseriksson/higher-dim-sparse-rulers} and continuously verified in GitHub Actions:
+\begin{itemize}
+  \item \texttt{lean/HigherDimSparseRulers.lean}: 18 standalone Lean~4.36.0 theorems (\texttt{0 sorry}, \texttt{0 warnings}, \texttt{0 native\_decide}, standard axioms only), including \texttt{bilinear\_cell\_ge\_min}, \texttt{bernstein3\_ge\_min}, \texttt{faceCorner\_mem\_cube}, \texttt{face\_measure\_mass\_sq}, \texttt{d4\_strictly\_beats\_c1\_pow\_4}, \texttt{d4\_bicubic\_c2\_sq\_beats\_face4}, \texttt{exponential\_decay\_monotone}, \texttt{marginal\_sum\_domination}, \texttt{anchor\_cube\_repair\_dd}, \texttt{leech\_fourier\_prod\_step}, \texttt{unrestricted\_signed\_coverage}, \texttt{endpoint\_atom\_product\_exclusion}, and native kernel reduction of the $16\times 16$ 2D certificate proving $c_2 < 2.42199 < K_0 \le c_1^2$.
+  \item \texttt{scripts/verify\_2d\_zero\_float.py}, \texttt{verify\_2d\_bicubic\_zero\_float.py}, and \texttt{verify\_3d\_tricubic\_zero\_float.py}: AST self-audited zero-float integer verifiers (rejecting any float literal, \texttt{float} identifier, or true-division operator \texttt{/}) using exact 3-prime NTT + CRT and integer square-root ceiling arithmetic.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{RedeiRenyi1949}
+L.~R\'edei and A.~R\'enyi, \emph{On the representation of the numbers $1, 2, \dots, N$ by means of differences}, Mat.\ Sb.\ (N.S.) \textbf{24(66)} (1949), 385--389.
+\bibitem{Leech1956}
+J.~Leech, \emph{On the representation of $1, 2, \dots, n$ by differences}, J.\ London Math.\ Soc.\ \textbf{31} (1956), 160--169.
+\bibitem{Wichmann1963}
+B.~Wichmann, \emph{A note on restricted difference bases}, J.\ London Math.\ Soc.\ \textbf{38} (1963), 465--466.
+\bibitem{Kravitz2021}
+N.~Kravitz, \emph{Difference bases and the minimum overlap problem}, Acta Arith.\ \textbf{201} (2021), 273--296.
+\bibitem{SaarelaVanhatalo2026}
+A.~Saarela and J.~Vanhatalo, \emph{Two-dimensional sparse rulers}, Electron.\ J.\ Combin.\ (2026).
+\bibitem{ChenGu2026}
+Z.~Chen and X.~Gu, \emph{Improved bounds for sparse rulers}, arXiv:2610.18888 (2026).
+\bibitem{Transfer2026}
+Anonymous preprint, \emph{A Transfer Theorem and an Effective Series for the Restricted Sparse-Ruler Constant} (Erd\H{o}s Problem~170), dated November~27, 2026.
+\end{thebibliography}
+
+\end{document}
