@@ -154,11 +154,11 @@ def make_fig2():
     ax2.plot(ds, per_axis_lb, "s-", color="#2ca02c", lw=1.6, ms=4.2, label=r"Lower bound $(c_1/\sqrt{2})^{1/d}\sqrt{2}$")
     ax2.axhline(sqrt2, color="black", linestyle="--", lw=1.4, label=r"Exact limit $\lim_{d\to\infty} c_d^{1/d} = \sqrt{2}$")
     ax2.axhline(c1_lb, color="#d62728", linestyle=":", lw=1.5, label=r"1D baseline $c_1 > 1.56029$")
-    ax2.annotate(r"$d=2$: $<1.5337$", xy=(2, per_axis_ub[1]), xytext=(2.18, 1.502),
+    ax2.annotate(r"$d=2$: $<1.5338$", xy=(2, per_axis_ub[1]), xytext=(2.18, 1.502),
                  fontsize=8, arrowprops=dict(arrowstyle="->", lw=0.9))
     ax2.annotate(r"$d=3$: $<1.5426$", xy=(3, per_axis_ub[2]), xytext=(3.35, 1.551),
                  fontsize=8, arrowprops=dict(arrowstyle="->", lw=0.9))
-    ax2.annotate(r"$d=4$: $<1.5284$", xy=(4, per_axis_ub[3]), xytext=(4.55, 1.472),
+    ax2.annotate(r"$d=4$: $<1.5285$", xy=(4, per_axis_ub[3]), xytext=(4.55, 1.472),
                  fontsize=8, arrowprops=dict(arrowstyle="->", lw=0.9))
 
     ax2.set_xlim(0.7, 12.3)
