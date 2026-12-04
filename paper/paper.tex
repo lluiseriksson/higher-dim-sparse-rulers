@@ -48,15 +48,15 @@ Spectral Barriers, and Unrestricted Difference Bases}
 Building on the 1D continuous transfer framework for Erd\H{o}s Problem~170 (restricted sparse rulers), we establish the exact higher-dimensional theory for $d$-dimensional restricted sparse rulers $A \subseteq \{0,\dots,N\}^d$ satisfying $[-N,N]^d \cap \Z^d \subseteq A - A$, with asymptotic constant $c_d := \lim_{N\to\infty} F_d(N)/N^{d/2}$.
 First, we lift the window--matching--$\F_q$-projection--carry-folding pipeline to $\Z^d$ using round-robin cubical carry-folding and a $d$-dimensional anchor-cube repair lemma (Theorem~\ref{thm:transfer}).
 Second, combining a marginal-projection lower bound with an explicit face-corner plus bulk measure $\mu_d^{\mathrm{face}}$, we prove that the normalized sequence $\alpha_d := c_d / 2^{d/2}$ is monotone non-decreasing and uniformly bounded above by $\sqrt{2}$, yielding existence of $\alpha_\infty := \lim_{d\to\infty} c_d/2^{d/2} \in [c_1/\sqrt{2}, \sqrt{2}] \subset (1.1032939, 1.4142136]$, the exact exponential base $\lim_{d\to\infty} c_d^{1/d} = \sqrt{2}$, closed-form 4D non-tensorizability $c_4 \le 4\sqrt{2} < K_0^2 \le c_1^4$, and universal exponential non-tensorizability against every fixed block dimension $k \ge 1$ (Theorem~\ref{thm:scaling}).
-Third, using AST-audited zero-float integer certificates via 3-prime Number Theoretic Transforms and exact bicubic/tricubic Bernstein positivity, we prove strict non-tensorizability in 2D and 3D:
+Third, using AST-audited zero-float integer certificates via 3-prime Number Theoretic Transforms and exact multivariate degree-3 Bernstein positivity (bicubic in 2D, tricubic in 3D, quadcubic in 4D), we prove hierarchical strict non-tensorizability across 2D, 3D, and 4D:
 \[
   2.20658888 < c_2 < 2.3523544921 < K_0 \le c_1^2, \qquad
   3.12058792 < c_3 < 3.6707159542 < c_2^{\mathrm{ub}} c_1^{\mathrm{ub}} < c_1^3,
 \]
-and $c_4 \le c_2^2 < 5.53357166 < 4\sqrt{2} < c_1^4$ (Theorem~\ref{thm:certs}). Unbiased free optimization reveals spontaneous $D_4 \to \Z_2$ symmetry breaking onto two adjacent corner atoms plus a smooth bulk density featuring a D-shaped zero-density void.
-Fourth, we prove a universal Leech--Fourier spectral barrier ($c_d^2 \ge 2^{d-1} K_0$ is the exact ceiling of all negative-definite cosine kernels in $\R^d$, strictly below our marginal floor $2^{d-1} c_1^2$) and document numerical collapse of doubly-nonnegative ($\mathcal{DNN}$), Parrilo Level-1 copositive ($\mathcal{K}_1$), and completely-positive ($\mathcal{CP}$) relaxations to $2^{d-1}\mathrm{SDP}_1$ (Theorem~\ref{thm:barrier}).
+and $4.41317776 < c_4 < 5.4571234398 < (c_2^{\mathrm{ub}})^2 < 4\sqrt{2} < c_1^4$ (Theorem~\ref{thm:certs}), so pure 3D and 4D face-corner witnesses beat even our sharpest lower-dimensional tensor products $c_2^{\mathrm{ub}} c_1^{\mathrm{ub}}$ and $(c_2^{\mathrm{ub}})^2$. Unbiased free optimization reveals spontaneous $D_4 \to \Z_2$ symmetry breaking onto two adjacent corner atoms plus a smooth bulk density featuring a D-shaped zero-density void.
+Fourth, we prove an exact universal Delsarte / Cohn--Elkies spectral barrier via the explicit positive-definite distribution $T_d := 2^{d-1}(K_0 - 2)\delta_0 + \Leb|_{[-1,1]^d}$: no negative-definite Delsarte--Fourier kernel in $\R^d$ can exceed $c_d^2 \ge 2^{d-1} K_0$, strictly below our marginal floor $2^{d-1} c_1^2$; moreover, finite-grid doubly-nonnegative ($\mathcal{DNN}$), Parrilo Level-1 copositive ($\mathcal{K}_1$), and completely-positive ($\mathcal{CP}$) relaxations collapse to $2^{d-1}\mathrm{SDP}_1$ (Theorem~\ref{thm:barrier}).
 Finally, we prove the unrestricted difference-basis transfer theorem $d^* = 1/\mathcal{A}$ (Theorem~\ref{thm:unrestricted}) and a quantitative 1D endpoint-atom exclusion $a_0 a_1 < 95/100000$ (Theorem~\ref{thm:atom}).
-Core algebraic lemmas and a native-kernel 2D certificate ($c_2 < 2.42199 < K_0 \le c_1^2$) are formally verified in Lean~4.36.0 (\texttt{0 sorry}, \texttt{0 native\_decide}, standard axioms only).
+Twenty core algebraic lemmas and a native-kernel 2D certificate ($c_2 < 2.42199 < K_0 \le c_1^2$) are formally verified in Lean~4.36.0 (\texttt{0 sorry}, \texttt{0 native\_decide}, standard axioms only).
 \end{abstract}
 
 \noindent\textbf{Repository \& Machine Verification:}
@@ -90,7 +90,7 @@ $d$ & Lower bound on $c_d$ & Upper bound on $c_d$ & $\alpha_d = c_d/2^{d/2}$ & C
 $1$ & $1.5602939647$ \cite{Transfer2026} & $1.5610178217$ \cite{Transfer2026} & $(1.103294,\, 1.103807)$ & Baseline $c_1$ \\
 $2$ & $2.20658888$ (Thm.~\ref{thm:scaling}) & $\mathbf{2.3523544921}$ (Thm.~\ref{thm:certs}) & $(1.103294,\, 1.176178)$ & $< K_0 \le c_1^2$ ($-3.37\%$, $-21.59\%$ vs.\ $3$) \\
 $3$ & $3.12058792$ (Thm.~\ref{thm:scaling}) & $\mathbf{3.6707159542}$ (Thm.~\ref{thm:certs}) & $(1.103294,\, 1.297794)$ & $< c_2^{\mathrm{ub}} c_1^{\mathrm{ub}} \approx 3.6720 < c_1^3$ ($-3.37\%$) \\
-$4$ & $4.41317776$ (Thm.~\ref{thm:scaling}) & $\mathbf{5.53357166}$ ($c_2^2$) / $4\sqrt{2}$ & $(1.103294,\, 1.383393)$ & Closed-form $4\sqrt{2} < K_0^2 \le c_1^4$ \\
+$4$ & $4.41317776$ (Thm.~\ref{thm:scaling}) & $\mathbf{5.4571234398}$ (Thm.~\ref{thm:certs}) & $(1.103294,\, 1.364281)$ & $< (c_2^{\mathrm{ub}})^2 \approx 5.5336 < 4\sqrt{2} < c_1^4$ ($-7.93\%$) \\
 $\ge 5$ & $2^{(d-1)/2} c_1$ & $\sqrt{2}\cdot 2^{d/2}$ ($\mu_d^{\mathrm{face}}$) & $(1.103294,\, \sqrt{2}]$ & $\lim_{d\to\infty} c_d^{1/d} = \sqrt{2} < c_k^{1/k}$ $\forall k \ge 1$ \\
 \bottomrule
 \end{tabular}
@@ -188,7 +188,7 @@ To sharpen the universal upper bound in dimensions $d = 2, 3$, we refine $\mu_d^
 \]
 By symmetry, feasibility on the positive orthant $(0,1)^d$ implies feasibility on all $2^d$ orthants of $(-1,1)^d$.
 
-\subsection{Exact Bicubic and Tricubic Bernstein Certification}
+\subsection{Exact Bicubic, Tricubic, and Quadcubic Bernstein Certification}
 
 On each 1D cell $p(x) = a_0(1-x) + a_1 x$ and $q(y) = b_0(1-y) + b_1 y$ ($x, y \in [0,1]$), the autocorrelation at lag $d + s$ ($s \in [0,1]$) splits into two exact cubic polynomials $I_0(s) = \int_s^1 p(x)q(x-s)\,dx$ and $I_1(s) = \int_0^s p(x)q(x+1-s)\,dx$. Expanding in the degree-3 Bernstein basis $B_{3,r}(s) = \binom{3}{r} s^r (1-s)^{3-r}$ yields exact integer matrices $18\,M^{(0)}_r, 18\,M^{(1)}_r \in \Z^{2\times 2}_{\ge 0}$:
 \[
@@ -199,14 +199,14 @@ On each 1D cell $p(x) = a_0(1-x) + a_1 x$ and $q(y) = b_0(1-y) + b_1 y$ ($x, y \
   18 M^{(1)}_2 = \begin{pmatrix}3&6\\0&3\end{pmatrix},\;
   18 M^{(1)}_3 = \begin{pmatrix}6&3\\3&6\end{pmatrix},
 \]
-with $M^{(0)}_3 = M^{(1)}_0 = 0$. In dimension $d \in \{2, 3\}$, on every lag cell $\prod_{j=1}^d [d_j/m, (d_j+1)/m]$, the continuous density $c f + f * \tilde f$ is an exact degree-$(3,\dots,3)$ multivariate Bernstein polynomial whose $4^d$ Bernstein coefficients are exact integer linear combinations (with denominator $18^d c_{\mathrm{den}} m^d S^2$) of nodal values $U \in \Z_{\ge 0}^{(m+1)^d}$ and their exact integer cross-correlations. Since the Bernstein basis forms a nonnegative partition of unity on $[0,1]^d$ (formally verified in Lean~4 as \texttt{bernstein3\_ge\_min}), the minimum over all $4^d m^d$ integer Bernstein coefficients gives a 100\% rigorous lower bound on the continuous essential infimum over $[-1,1]^d$.
+with $M^{(0)}_3 = M^{(1)}_0 = 0$. In dimension $d \in \{2, 3, 4\}$, on every lag cell $\prod_{j=1}^d [d_j/m, (d_j+1)/m]$, the continuous density $c f + f * \tilde f$ is an exact degree-$(3,\dots,3)$ multivariate Bernstein polynomial whose $4^d$ Bernstein coefficients are exact integer linear combinations (with denominator $18^d c_{\mathrm{den}} m^d S^2$) of nodal values $U \in \Z_{\ge 0}^{(m+1)^d}$ and their exact integer cross-correlations. Since the Bernstein basis forms a nonnegative partition of unity on $[0,1]^d$ (formally verified in Lean~4 as \texttt{bernstein3\_ge\_min}), the minimum over all $4^d m^d$ integer Bernstein coefficients gives a 100\% rigorous lower bound on the continuous essential infimum over $[-1,1]^d$.
 
 \begin{theorem}[Zero-Float Certified Strict Non-Tensorizability in 2D, 3D, and 4D]\label{thm:certs}
 Using AST-audited zero-float integer verifiers based on exact 3-prime Number Theoretic Transforms (NTT) and the Chinese Remainder Theorem (CRT):
 \begin{enumerate}
   \item \textbf{(2D)} $2.20658888 < c_2 < \mathbf{2.3523544921} < 2.43446725 < K_0 \le c_1^2$ (\texttt{cert\_2d\_bicubic\_m128.json}, SHA-256 \texttt{413ff5bdea8f3e5b}). This beats $c_1^2$ by $>3.37\%$ ($>6.63\%$ in squared mass) and beats the Wichmann product $3.0$ by $21.59\%$, independently of any Rouch\'e lower bound on $c_1$. Moreover, the Lean~4.36.0 kernel directly verifies the compact $16 \times 16$ bilinear witness \texttt{cert\_2d\_m16\_s100.json} by pure \texttt{rfl}/\texttt{decide}, proving $c_2 < 2.42199 < 2.43446 < K_0 \le c_1^2$.
   \item \textbf{(3D)} $3.12058792 < c_3 < \mathbf{3.6707159542} < 3.672035 \approx c_2^{\mathrm{ub}} c_1^{\mathrm{ub}} < 3.798562 < c_1^3$ (\texttt{cert\_3d\_tricubic\_m24.json}, SHA-256 \texttt{af6a5177cad2ce80}; already at $m=16$, \texttt{cert\_3d\_tricubic\_m16.json} certifies $c_3 < 3.6718618954 < c_2^{\mathrm{ub}} c_1^{\mathrm{ub}}$). Thus our pure 3D 4-face-corner construction outperforms even the best certified $2\mathrm{D} \times 1\mathrm{D}$ product bound.
-  \item \textbf{(4D)} $4.41317776 < c_4 \le c_2^2 < \mathbf{5.53357166} < 4\sqrt{2} < 5.65685425 < 5.926874 < c_1^4$ (\texttt{d4\_bicubic\_c2\_sq\_beats\_face4}).
+  \item \textbf{(4D)} $4.41317776 < c_4 < \mathbf{5.4571234398} < 5.53357166 = (c_2^{\mathrm{ub}})^2 < 4\sqrt{2} < 5.65685425 < 5.926874 < c_1^4$ (\texttt{cert\_4d\_quadcubic\_m8.json}, SHA-256 \texttt{b3cd4e693444d2cb}, exploiting verified $S_3$ symmetry of $(x_2, x_3, x_4)$ to certify all $4^4 m^4$ quadcubic Bernstein coefficients via 80 distinct index orbits; per-axis constant $c_4^{1/4} < 1.528419 < c_2^{1/2} < 1.533739$, Lean~4: \texttt{d4\_quadcubic\_beats\_c2\_sq\_and\_face4}). Thus pure 4D beats even our sharpest certified $2\mathrm{D} \times 2\mathrm{D}$ tensor product by $1.38\%$ and beats $c_1^4$ by $>7.93\%$.
 \end{enumerate}
 \end{theorem}
 
@@ -225,22 +225,30 @@ Unbiased free optimization of an unrestricted nonnegative discrete measure on $\
 
 A natural question raised by Theorem~\ref{thm:scaling} is whether the marginal projection inequality $\alpha_1 \le \alpha_2$ is strict ($\alpha_1 < \alpha_2$), i.e., whether $c_2 > \sqrt{2}\,c_1 \approx 2.2076$. Remarkably, we prove that the entire classical class of Leech--Fourier negative-definite kernels is provably incapable of even matching our marginal floor $2^{d-1} c_1^2$:
 
-\begin{theorem}[Universal Leech--Fourier Barrier in Dimension $d$]\label{thm:barrier}
-For any probability measure $\sigma$ on $\R^d$, define the negative-definite cosine kernel $K_\sigma(t) := 1 - \int_{\R^d} \cos(\omega\cdot t)\,d\sigma(\omega) \ge 0$. Every feasible measure $\mu$ on $[0,1]^d$ satisfies $\|\mu\|^2 \ge \int_{[-1,1]^d} K_\sigma(t)\,dt$, and the supremum over all such kernels is achieved on 1D coordinate axes:
+\begin{theorem}[Universal Delsarte / Cohn--Elkies Spectral Barrier in Dimension $d$]\label{thm:barrier}
+Define the nonnegative Borel measure on $[-1, 1]^d$
+\begin{equation}\label{eq:fake_ruler}
+  T_d := 2^{d-1}(K_0 - 2)\,\delta_0 \;+\; \Leb|_{[-1, 1]^d} \;\ge\; \Leb|_{[-1, 1]^d}.
+\end{equation}
+Then $T_d$ has total mass $T_d([-1,1]^d) = 2^{d-1} K_0$ (Lean~4: \texttt{delsarte\_fake\_ruler\_mass}) and nonnegative Fourier transform everywhere on $\R^d$:
 \[
-  \sup_{\sigma \in \mathcal{P}(\R^d)} \int_{[-1,1]^d} K_\sigma(t)\,dt
-  \;=\; 2^d (1 - \cos\theta)
-  \;=\; 2^{d-1} K_0
-  \;<\; 2^{d-1} c_1^2.
+  \widehat{T_d}(\xi) \;=\; 2^d \left(\prod_{r=1}^d \sinc(\xi_r) - \cos\theta\right) \;\ge\; 0 \qquad \forall\, \xi \in \R^d.
 \]
+Consequently, for \emph{every} continuous Delsarte--Leech test function $K : \R^d \to \R$ satisfying $K(t) \ge 0$ on $[-1, 1]^d$ and $K(t) = K(0) - g(t)$ with $g$ positive-definite on $\R^d$ (including all negative-definite cosine kernels $K_\sigma(t) = 1 - \int \cos(\omega\cdot t)\,d\sigma(\omega)$),
+\[
+  \frac{1}{K(0)} \int_{[-1,1]^d} K(t)\,dt \;\le\; 2^{d-1} K_0 \;<\; 2^{d-1} c_1^2,
+\]
+with equality attained on 1D coordinate axes $K(t) = 1 - \cos(\theta t_1)$.
 \end{theorem}
 
 \begin{proof}
-By Bochner's theorem, $\iint K_\sigma(x-y)\,d\mu(x)\,d\mu(y) = \|\mu\|^2 - \int |\hat\mu(\omega)|^2\,d\sigma(\omega) \le \|\mu\|^2$. Integrating over $[-1,1]^d$ yields
+Since $\sinc(u) := (\sin u)/u \in [\cos\theta, 1]$ for all $u \in \R$ (with $0 < -\cos\theta < 1$), induction on $d$ (formally verified in Lean~4 as \texttt{leech\_fourier\_prod\_step}) shows that $\prod_{r=1}^d \sinc(\xi_r) \in [\cos\theta, 1]$ for all $\xi \in \R^d$. Since $2^{d-1}(K_0 - 2) = -2^d \cos\theta > 0$, we obtain $\widehat{T_d}(\xi) = 2^d(\prod_{r=1}^d \sinc(\xi_r) - \cos\theta) \ge 0$ on all of $\R^d$, with total mass $T_d([-1,1]^d) = 2^{d-1}(K_0 - 2) + 2^d = 2^{d-1} K_0$. For any test function $K(t) = K(0) - g(t)$ with $K \ge 0$ on $[-1,1]^d$ and $g$ positive-definite ($\hat g \ge 0$ as a nonnegative Bochner measure), integrating against $T_d \ge \Leb|_{[-1,1]^d}$ gives
 \[
-  \int_{[-1,1]^d} K_\sigma(t)\,dt = 2^d \left(1 - \int_{\R^d} \prod_{r=1}^d \sinc(\omega_r)\,d\sigma(\omega)\right),
+  \int_{[-1,1]^d} K(t)\,dt \;\le\; \int_{[-1,1]^d} K(t)\,dT_d(t)
+  \;=\; K(0)\, T_d([-1,1]^d) - \int_{\R^d} \widehat{T_d}(\xi)\,d\hat g(\xi)
+  \;\le\; K(0)\cdot 2^{d-1} K_0.
 \]
-where $\sinc(u) := (\sin u)/u \in [\cos\theta, 1]$ for all $u \in \R$ (with $0 < -\cos\theta < 1$). By induction on $d$ (formally verified in Lean~4 as \texttt{leech\_fourier\_prod\_step}), any product of $d$ reals in $[\cos\theta, 1]$ lies in $[\cos\theta, 1]$. Hence $\min_{\omega \in \R^d} \prod_{r=1}^d \sinc(\omega_r) = \cos\theta$, attained at $(\theta, 0, \dots, 0)$, giving supremum $2^d(1-\cos\theta) = 2^{d-1} K_0$. Since $c_1^2 > 2.434517 > K_0 = 2.434467\ldots$~\cite{Transfer2026}, this barrier lies strictly below the marginal projection bound $2^{d-1} c_1^2$.
+Equality holds for $K(t) = 1 - \cos(\theta t_1)$ (where $\hat g$ is supported at $(\pm\theta, 0, \dots, 0)$, the exact zeros of $\widehat{T_d}$). Because $c_1^2 > 2.434517 > K_0 = 2.434467\ldots$~\cite{Transfer2026}, the entire Delsarte / Cohn--Elkies linear-programming hierarchy in $\R^d$ is capped strictly below our marginal projection floor $2^{d-1} c_1^2$.
 \end{proof}
 
 \begin{remark}[Empirical Collapse of $\mathcal{DNN}$, Parrilo $\mathcal{K}_1$, and $\mathcal{CP}$ Relaxations]
@@ -287,8 +295,8 @@ Testing $\mu * \tilde\mu \ge \Leb|_{[-1,1]}$ against $1 - \cos(\theta t) \ge 0$ 
 
 All code, certificates, and Lean~4.36.0 proofs are publicly archived at \url{https://github.com/lluiseriksson/higher-dim-sparse-rulers} and continuously verified in GitHub Actions:
 \begin{itemize}
-  \item \texttt{lean/HigherDimSparseRulers.lean}: 18 standalone Lean~4.36.0 theorems (\texttt{0 sorry}, \texttt{0 warnings}, \texttt{0 native\_decide}, standard axioms only), including \texttt{bilinear\_cell\_ge\_min}, \texttt{bernstein3\_ge\_min}, \texttt{faceCorner\_mem\_cube}, \texttt{face\_measure\_mass\_sq}, \texttt{d4\_strictly\_beats\_c1\_pow\_4}, \texttt{d4\_bicubic\_c2\_sq\_beats\_face4}, \texttt{exponential\_decay\_monotone}, \texttt{marginal\_sum\_domination}, \texttt{anchor\_cube\_repair\_dd}, \texttt{leech\_fourier\_prod\_step}, \texttt{unrestricted\_signed\_coverage}, \texttt{endpoint\_atom\_product\_exclusion}, and native kernel reduction of the $16\times 16$ 2D certificate proving $c_2 < 2.42199 < K_0 \le c_1^2$.
-  \item \texttt{scripts/verify\_2d\_zero\_float.py}, \texttt{verify\_2d\_bicubic\_zero\_float.py}, and \texttt{verify\_3d\_tricubic\_zero\_float.py}: AST self-audited zero-float integer verifiers (rejecting any float literal, \texttt{float} identifier, or true-division operator \texttt{/}) using exact 3-prime NTT + CRT and integer square-root ceiling arithmetic.
+  \item \texttt{lean/HigherDimSparseRulers.lean}: 20 standalone Lean~4.36.0 theorems (\texttt{0 sorry}, \texttt{0 warnings}, \texttt{0 native\_decide}, standard axioms only), including \texttt{bilinear\_cell\_ge\_min}, \texttt{bernstein3\_ge\_min}, \texttt{faceCorner\_mem\_cube}, \texttt{face\_measure\_mass\_sq}, \texttt{d4\_strictly\_beats\_c1\_pow\_4}, \texttt{d4\_bicubic\_c2\_sq\_beats\_face4}, \texttt{d4\_quadcubic\_beats\_c2\_sq\_and\_face4}, \texttt{exponential\_decay\_monotone}, \texttt{marginal\_sum\_domination}, \texttt{anchor\_cube\_repair\_dd}, \texttt{leech\_fourier\_prod\_step}, \texttt{delsarte\_fake\_ruler\_mass}, \texttt{unrestricted\_signed\_coverage}, \texttt{endpoint\_atom\_product\_exclusion}, and native kernel reduction of the $16\times 16$ 2D certificate proving $c_2 < 2.42199 < K_0 \le c_1^2$.
+  \item \texttt{scripts/verify\_2d\_zero\_float.py}, \texttt{verify\_2d\_bicubic\_zero\_float.py}, \texttt{verify\_3d\_tricubic\_zero\_float.py}, and \texttt{verify\_4d\_quadcubic\_zero\_float.py}: AST self-audited zero-float integer verifiers (rejecting any float literal, \texttt{float} identifier, or true-division operator \texttt{/}) using exact 3-prime NTT + CRT and integer square-root ceiling arithmetic.
 \end{itemize}
 
 \begin{thebibliography}{9}

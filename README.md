@@ -21,9 +21,9 @@ Let $F_d(N)$ be the minimum cardinality of a $d$-dimensional restricted sparse r
 3. **Zero-Float Certified Strict Non-Tensorizability in 2D, 3D, and 4D (Bicubic & Tricubic Bernstein):**
    - **2D:** $2.20658888 < c_2 < \mathbf{2.3523544921} < 2.43446725 < K_0 \le c_1^2$ (`cert_2d_bicubic_m128.json`, beats $c_1^2$ by $>3.37\%$ and Wichmann product $3.0$ by $21.59\%$; also Lean 4 native-kernel certified at $m=16$: $c_2 < 2.42199 < K_0 \le c_1^2$).
    - **3D (pure 4-face-corner tricubic witness):** $3.12058792 < c_3 < \mathbf{3.6707159542} < 3.672035 \approx c_2^{\mathrm{ub}} c_1^{\mathrm{ub}} < 3.798562 < c_1^3$ (`cert_3d_tricubic_m24.json`; even $m=16$ gives $c_3 < 3.6718618954 < c_2^{\mathrm{ub}} c_1^{\mathrm{ub}}$!).
-   - **4D:** $4.41317776 < c_4 \le c_2^2 < \mathbf{5.53357166} < 4\sqrt{2} < 5.65685425 < 5.926874 < c_1^4$.
-4. **Universal Leech–Fourier Barrier & Convexification/Copositive Collapse:**
-   No negative-definite cosine kernel $K_\sigma(t) = 1 - \int \cos(\omega\cdot t)\,d\sigma(\omega)$ on $\mathbb{R}^d$ can exceed $c_d^2 \ge 2^{d-1} K_0$ (proved analytically and formalized in Lean 4), which is strictly weaker than our marginal projection floor $2^{d-1} c_1^2$. Moreover, finite-grid experiments show that the standard doubly-nonnegative SDP ($\mathcal{DNN}$), Parrilo Level-1 copositive relaxation ($\mathcal{K}_1$), and completely-positive mixtures ($\mathcal{CP}$) collapse to $2^{d-1}\mathrm{SDP}_1$ on Lebesgue weights despite a $+15.8\%$ rank-1 gap at $n=4$.
+   - **4D (pure 8-face-corner quadcubic witness):** $4.41317776 < c_4 < \mathbf{5.4571234398} < 5.53357166 = (c_2^{\mathrm{ub}})^2 < 4\sqrt{2} < 5.65685425 < 5.926874 < c_1^4$ (`cert_4d_quadcubic_m8.json`, beats even our best $2\mathrm{D}\times 2\mathrm{D}$ tensor product by $1.38\%$ and $c_1^4$ by $>7.93\%$, with per-axis constant $c_4^{1/4} < 1.528419 < c_2^{1/2}$!).
+4. **Universal Delsarte / Cohn–Elkies Spectral Barrier & Convexification Collapse:**
+   Via the explicit positive-definite distribution $T_d := 2^{d-1}(K_0 - 2)\delta_0 + \operatorname{Leb}|_{[-1,1]^d}$ ($\widehat{T_d}(\xi) = 2^d(\prod_r \operatorname{sinc}(\xi_r) - \cos\theta) \ge 0$), the entire Delsarte / Cohn–Elkies linear-programming hierarchy in $\mathbb{R}^d$ is provably capped at $2^{d-1} K_0 < 2^{d-1} c_1^2$ (formalized in Lean 4), strictly below our marginal floor. Moreover, finite-grid experiments show that doubly-nonnegative SDP ($\mathcal{DNN}$), Parrilo Level-1 copositive ($\mathcal{K}_1$), and completely-positive ($\mathcal{CP}$) relaxations collapse to $2^{d-1}\mathrm{SDP}_1$ on Lebesgue weights despite a $+15.8\%$ rank-1 gap at $n=4$.
 5. **Unrestricted Difference-Basis Transfer ($d^* = 1/\mathcal{A}$) & 1D Endpoint-Atom Exclusion:**
    Resolves the continuous transfer for unrestricted difference bases (Rédei–Rényi 1949, Leech 1956, Kravitz 2021) and proves that any 1D feasible minimizer obeys $a_0 a_1 < 95/100000 = 0.00095$.
 
@@ -35,11 +35,12 @@ Let $F_d(N)$ be the minimum cardinality of a $d$-dimensional restricted sparse r
 # 1. Lean 4.36.0 kernel verification (0 sorry, 0 native_decide, -DwarningAsError=true)
 cd lean && lake env lean -DwarningAsError=true HigherDimSparseRulers.lean
 
-# 2. AST-audited ZERO-FLOAT integer verifiers (2D piecewise-constant, 2D bicubic, 3D tricubic)
+# 2. AST-audited ZERO-FLOAT integer verifiers (2D piecewise-constant, 2D bicubic, 3D tricubic, 4D quadcubic)
 python scripts/verify_2d_zero_float.py
 python scripts/verify_2d_bicubic_zero_float.py
 python scripts/verify_3d_tricubic_zero_float.py cert_3d_tricubic_m16.json
-# Optional slower full m=24 check (~7 min pure Python zero-float 3-prime NTT+CRT):
+python scripts/verify_4d_quadcubic_zero_float.py cert_4d_quadcubic_m8.json
+# Optional slower full 3D m=24 check (~7 min pure Python zero-float 3-prime NTT+CRT):
 python scripts/verify_3d_tricubic_zero_float.py cert_3d_tricubic_m24.json
 
 # 3. Exact SymPy + Fraction algebraic theorem checks
@@ -58,3 +59,4 @@ python scripts/verify_theorems_exact.py
 | `certificates/cert_3d_m32.json` | 3D piecewise-constant | 32 | $c_3 < 3.7302926750$ | YES | `332a85ccc338044a` |
 | `certificates/cert_3d_tricubic_m16.json` | 3D tricubic Bernstein | 16 | $c_3 < 3.6718618954$ | YES (beats $c_2^{\mathrm{ub}} c_1^{\mathrm{ub}}$) | `a9043289cef66361` |
 | **`certificates/cert_3d_tricubic_m24.json`** | **3D tricubic Bernstein** | **24** | **$c_3 < 3.6707159542$** | **YES (`-3.37%`, beats $c_2^{\mathrm{ub}} c_1^{\mathrm{ub}}$)** | **`af6a5177cad2ce80`** |
+| **`certificates/cert_4d_quadcubic_m8.json`** | **4D quadcubic Bernstein** | **8** | **$c_4 < 5.4571234398$** | **YES (`-7.93%` vs $c_1^4$, beats $(c_2^{\mathrm{ub}})^2$ & $4\sqrt{2}$)** | **`b3cd4e693444d2cb`** |

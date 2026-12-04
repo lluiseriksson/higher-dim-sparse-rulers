@@ -104,7 +104,7 @@ def make_fig2():
     K0 = 2.4344672564
     c2_ub = 2.3523544921
     c3_ub = 3.6707159542
-    c4_ub = c2_ub ** 2  # 5.53357166
+    c4_ub = 5.4571234398  # pure 4D quadcubic m=8 (beats c_2^2 = 5.5336 and 4*sqrt(2) = 5.6569!)
 
     ds = np.arange(1, 13)
     sqrt2 = math.sqrt(2.0)
@@ -119,7 +119,7 @@ def make_fig2():
         c1_ub / (2 ** 0.5),             # d=1
         c2_ub / 2.0,                    # d=2 (bicubic m=128)
         c3_ub / (2 ** 1.5),             # d=3 (tricubic m=16)
-        c4_ub / 4.0,                    # d=4 (c_2^2 < 4*sqrt(2))
+        c4_ub / 4.0,                    # d=4 (pure 4D quadcubic m=8: < 1.3643 < c_2^2/4 < sqrt(2))
         sqrt2, sqrt2, sqrt2, sqrt2, sqrt2, sqrt2, sqrt2, sqrt2,  # d>=5 (face-corner universal ceiling!)
     ])
     # 1D tensor-product growth: c_1^d / 2^(d/2) = (c_1 / sqrt(2))^d
@@ -158,7 +158,7 @@ def make_fig2():
                  fontsize=8, arrowprops=dict(arrowstyle="->", lw=0.9))
     ax2.annotate(r"$d=3$: $<1.5426$", xy=(3, per_axis_ub[2]), xytext=(3.35, 1.551),
                  fontsize=8, arrowprops=dict(arrowstyle="->", lw=0.9))
-    ax2.annotate(r"$d=4$: $<1.5337$", xy=(4, per_axis_ub[3]), xytext=(4.55, 1.472),
+    ax2.annotate(r"$d=4$: $<1.5284$", xy=(4, per_axis_ub[3]), xytext=(4.55, 1.472),
                  fontsize=8, arrowprops=dict(arrowstyle="->", lw=0.9))
 
     ax2.set_xlim(0.7, 12.3)

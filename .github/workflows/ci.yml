@@ -66,3 +66,16 @@ jobs:
 
       - name: Run exact symbolic theorem verifier
         run: python scripts/verify_theorems_exact.py
+
+  zero-float-4d:
+    name: 4D Quadcubic Bernstein Zero-Float Verifier (m=8)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run 4D quadcubic Bernstein zero-float verifier (AST-audited, m=8)
+        run: python scripts/verify_4d_quadcubic_zero_float.py cert_4d_quadcubic_m8.json

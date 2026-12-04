@@ -419,10 +419,30 @@ theorem leech_fourier_prod_step (Q C P s : Int)
       have h5 : (-P) * (-s) = P * s := Int.neg_mul_neg P s
       omega
 
+/-- Exact mass identity for the Delsarte / Cohn–Elkies primal distribution
+`T_d = 2^(d-1) (K_0 - 2) δ_0 + Leb|_{[-1,1]^d}` in integer scale `Q`:
+`2^(d-1) * (K0_num - 2 * Q) + 2^d * Q = 2^(d-1) * K0_num` for every `d ≥ 1` and `2 * Q ≤ K0_num`. -/
+theorem delsarte_fake_ruler_mass (d K0_num Q : Nat) (hd : 1 ≤ d) (hK : 2 * Q ≤ K0_num) :
+    2 ^ (d - 1) * (K0_num - 2 * Q) + 2 ^ d * Q = 2 ^ (d - 1) * K0_num := by
+  cases d with
+  | zero => omega
+  | succ k =>
+    simp only [Nat.add_sub_cancel, Nat.pow_succ]
+    have hmul : 2 ^ k * 2 * Q = 2 ^ k * (2 * Q) := Nat.mul_assoc (2 ^ k) 2 Q
+    rw [hmul, ← Nat.mul_add, Nat.sub_add_cancel hK]
+
 /-- Certified 4D improvement via our 2D bicubic bound `c_2 < 2.352355`:
 `c_4^2 ≤ c_2^4 < 5.53358^2 < 32 = (4√2)^2 < K_0^4 ≤ c_1^8`. -/
 theorem d4_bicubic_c2_sq_beats_face4 :
     (2352355 : Nat) ^ 4 < 32 * (1000000 : Nat) ^ 4 := by
+  decide
+
+/-- Certified 4D pure quadcubic Bernstein bound (`c_4 < 5.457124`) strictly beats
+BOTH our best 2D×2D tensor product `(2.352354)^2 = 5.533569...` AND the closed-form
+face-corner ceiling `4√2 = 5.656854...`: zero axioms, pure kernel `decide`. -/
+theorem d4_quadcubic_beats_c2_sq_and_face4 :
+    (5457124 : Nat) * 1000000 < (2352354 : Nat) * 2352354 ∧
+    (5457124 : Nat) ^ 2 < 32 * (1000000 : Nat) ^ 2 := by
   decide
 
 end HigherDimSparseRulers
@@ -444,4 +464,6 @@ end HigherDimSparseRulers
 #print axioms HigherDimSparseRulers.bernstein3_partition
 #print axioms HigherDimSparseRulers.bernstein3_ge_min
 #print axioms HigherDimSparseRulers.leech_fourier_prod_step
+#print axioms HigherDimSparseRulers.delsarte_fake_ruler_mass
 #print axioms HigherDimSparseRulers.d4_bicubic_c2_sq_beats_face4
+#print axioms HigherDimSparseRulers.d4_quadcubic_beats_c2_sq_and_face4
